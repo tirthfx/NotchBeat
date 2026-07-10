@@ -4,6 +4,7 @@ import SwiftUI
 
 struct MenuBarContentView: View {
     @ObservedObject var auth: SpotifyAuthManager
+    let onToggleLockScreen: () -> Void
 
     var body: some View {
         if !auth.isConfigured {
@@ -23,6 +24,10 @@ struct MenuBarContentView: View {
             Button("Connect Spotify…") {
                 connect()
             }
+        }
+        Divider()
+        Button("Toggle Lock Screen  (⌃⌘L)") {
+            onToggleLockScreen()
         }
         Divider()
         Button("Quit NotchBeat") {
