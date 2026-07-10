@@ -1,0 +1,31 @@
+name: NotchBeat
+options:
+  bundleIdPrefix: com.notchbeat
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+targets:
+  NotchBeat:
+    type: application
+    platform: macOS
+    sources:
+      - NotchBeat
+    info:
+      path: NotchBeat/Info.plist
+      properties:
+        # Background agent: no Dock icon, no app switcher entry (PRD §5, ARCHITECTURE §1)
+        LSUIElement: true
+        NSHumanReadableCopyright: ""
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.notchbeat.NotchBeat
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+        # Ad-hoc "Sign to Run Locally" so the project builds without a team selected;
+        # switch to a Developer ID identity for distribution (ARCHITECTURE §2).
+        CODE_SIGN_IDENTITY: "-"
+    scheme:
+      testTargets: []
+      gatherCoverageData: false
