@@ -1,38 +1,75 @@
 import AppKit
 import SwiftUI
 
-/// The lock-screen backdrop (PRD §3.2 L1, reference image 1): the desktop
-/// wallpaper filling the screen, a large clock + date near the top, and the
-/// live now-playing widget floating in the lower-middle when a track is active.
+/// The lock-screen backdrop: wallpaper + clock, plus the now-playing surface
+/// that morphs between the compact widget (L1, image 1) and the expanded view
+/// (L2, image 2). The wallpaper dims toward black as it expands.
 struct LockScreenBackdropView: View {
     @ObservedObject var metadata: MediaMetadataService
+    @ObservedObject var ui: LockScreenUIState
+    @Namespace private var morph
+
+    /// Wallpaper stays bright at the widget level, dims near-black once expanded.
+    private var scrim: Double { ui.presentation == .widget ? 0 : 0.92 }
 
     var body: some View {
         GeometryReader { geo in
-            ZStack(alignment: .top) {
+            ZStack {
                 WallpaperView()
+                Color.black.opacity(scrim).ignoresSafeArea()
 
                 ClockView()
                     .position(x: geo.size.width / 2, y: max(96, geo.size.height * 0.17))
 
                 if case .active(let nowPlaying) = metadata.state {
-                    LockScreenNowPlayingWidget(
-                        nowPlaying: nowPlaying,
-                        albumArt: metadata.albumArt,
-                        onPlayPause: { Task { await metadata.togglePlayPause() } },
-                        onPrevious: { Task { await metadata.skipToPrevious() } },
-                        onNext: { Task { await metadata.skipToNext() } },
-                        onSeek: { position in Task { await metadata.seek(to: position) } }
-                    )
-                    .position(x: geo.size.width / 2, y: geo.size.height * 0.60)
-                    .transition(.opacity)
+                    nowPlayingSurface(nowPlaying, in: geo)
                 }
             }
-            // Flips only on idle↔active, not on every poll, so the widget fades
+            // Flips only on idle↔active, not on every poll, so the surface fades
             // in/out cleanly without re-animating as playback progresses.
             .animation(.easeInOut(duration: 0.3), value: metadata.state == .idle)
         }
         .ignoresSafeArea()
+    }
+
+    @ViewBuilder
+    private func nowPlayingSurface(_ nowPlaying: NowPlaying, in geo: GeometryProxy) -> some View {
+        switch ui.presentation {
+        case .widget:
+            LockScreenNowPlayingWidget(
+                nowPlaying: nowPlaying,
+                albumArt: metadata.albumArt,
+                namespace: morph,
+                onExpand: { ui.expand() },
+                onPlayPause: { Task { await metadata.togglePlayPause() } },
+                onPrevious: { Task { await metadata.skipToPrevious() } },
+                onNext: { Task { await metadata.skipToNext() } },
+                onSeek: { position in Task { await metadata.seek(to: position) } }
+            )
+            .position(x: geo.size.width / 2, y: geo.size.height * 0.60)
+            .transition(.opacity)
+
+        case .expanded, .lyrics:
+            // (.lyrics renders the expanded view until phase 8 adds the lyrics panel.)
+            ZStack {
+                // Click-away on the dimmed backdrop steps back down a level.
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture { ui.stepDown() }
+
+                LockScreenExpandedView(
+                    nowPlaying: nowPlaying,
+                    albumArt: metadata.albumArt,
+                    namespace: morph,
+                    onPlayPause: { Task { await metadata.togglePlayPause() } },
+                    onPrevious: { Task { await metadata.skipToPrevious() } },
+                    onNext: { Task { await metadata.skipToNext() } },
+                    onSeek: { position in Task { await metadata.seek(to: position) } }
+                )
+                .transition(.opacity)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
     }
 }
 

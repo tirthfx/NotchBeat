@@ -3,11 +3,13 @@ import SwiftUI
 
 /// The compact now-playing widget on the lock screen (PRD §3.2 L1, reference
 /// image 1): a frosted card floating over the wallpaper with album art, track
-/// info, a scrubber, and transport controls. Reuses `ScrubberView` (from the
-/// notch player) so the progress bar / drag-to-seek behaves identically.
+/// info, a scrubber, and transport controls. Tapping the art / track info
+/// expands to the full view (L2). Reuses `ScrubberView` and `TransportButtons`.
 struct LockScreenNowPlayingWidget: View {
     let nowPlaying: NowPlaying
     let albumArt: NSImage?
+    let namespace: Namespace.ID
+    let onExpand: () -> Void
     let onPlayPause: () -> Void
     let onPrevious: () -> Void
     let onNext: () -> Void
@@ -19,6 +21,7 @@ struct LockScreenNowPlayingWidget: View {
                 artwork
                     .frame(width: 56, height: 56)
                     .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .matchedGeometryEffect(id: LockScreenMorph.art, in: namespace)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(nowPlaying.title)
                         .font(.system(size: 15, weight: .semibold))
@@ -30,15 +33,20 @@ struct LockScreenNowPlayingWidget: View {
                 .lineLimit(1)
                 Spacer(minLength: 0)
             }
+            // Tapping the art / track info opens the expanded view; the
+            // transport buttons below keep their own taps.
+            .contentShape(Rectangle())
+            .onTapGesture(perform: onExpand)
 
             ScrubberView(nowPlaying: nowPlaying, onSeek: onSeek, onActivity: {})
 
-            HStack(spacing: 40) {
-                transportButton("backward.fill", size: 18, action: onPrevious)
-                transportButton(nowPlaying.isPlaying ? "pause.fill" : "play.fill", size: 26, action: onPlayPause)
-                    .contentTransition(.symbolEffect(.replace))
-                transportButton("forward.fill", size: 18, action: onNext)
-            }
+            TransportButtons(
+                isPlaying: nowPlaying.isPlaying,
+                onPrevious: onPrevious,
+                onPlayPause: onPlayPause,
+                onNext: onNext,
+                primarySize: 26
+            )
         }
         .padding(18)
         .frame(width: 340)
@@ -70,16 +78,5 @@ struct LockScreenNowPlayingWidget: View {
                         .foregroundStyle(.white.opacity(0.8))
                 }
         }
-    }
-
-    private func transportButton(_ symbol: String, size: CGFloat, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: size, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.95))
-                .frame(width: size + 18, height: size + 14)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
     }
 }

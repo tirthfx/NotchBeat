@@ -12,6 +12,7 @@ import SwiftUI
 @MainActor
 final class PseudoLockScreenController {
     private let metadata: MediaMetadataService
+    private let ui = LockScreenUIState()
     private var window: LockScreenWindow?
     private var hotKey: GlobalHotKey?
     private(set) var isVisible = false
@@ -51,8 +52,8 @@ final class PseudoLockScreenController {
         window.level = .screenSaver
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         window.isReleasedWhenClosed = false
-        window.onDismiss = { [weak self] in self?.hide() }
-        window.contentView = NSHostingView(rootView: LockScreenBackdropView(metadata: metadata))
+        window.onDismiss = { [weak self] in self?.handleEscape() }
+        window.contentView = NSHostingView(rootView: LockScreenBackdropView(metadata: metadata, ui: ui))
 
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
@@ -65,6 +66,18 @@ final class PseudoLockScreenController {
         window?.orderOut(nil)
         window = nil
         isVisible = false
+        // Reopen fresh at the widget state.
+        ui.reset()
+    }
+
+    /// Esc steps back one level (lyrics → expanded → widget); pressing it at
+    /// the widget level dismisses the whole surface.
+    private func handleEscape() {
+        if ui.presentation == .widget {
+            hide()
+        } else {
+            ui.stepDown()
+        }
     }
 }
 
