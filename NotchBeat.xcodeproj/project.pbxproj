@@ -11,14 +11,19 @@
 		2D36EB8D1A9988C8C2B7B781 /* MediaMetadataService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F19FAF1275C541AB173F1F7 /* MediaMetadataService.swift */; };
 		72522930F2F1674F82C61598 /* VolumeController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EBE1A010C9C568DF7EF30B9 /* VolumeController.swift */; };
 		852BCE6356651B307827CFA9 /* LiquidGlassUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C001B28DA5319FDF1493DCE6 /* LiquidGlassUI.swift */; };
+		AA4978CC7D080FB667E9CFA7 /* NotchMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D3213245D2618045EA009B9 /* NotchMetrics.swift */; };
+		B68F48D70CDCD0AA188976C7 /* CompactNotchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC64A71BE0F2587FD91FC2F8 /* CompactNotchView.swift */; };
 		BD741B1B99AB90F0372BE471 /* LyricsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E371951F75508989A077CFC5 /* LyricsService.swift */; };
 		CF607D3364BA55B9E3E6AD90 /* NotchBeatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21253425E6FA10293E2FFD4A /* NotchBeatApp.swift */; };
+		DFA3175B057F2A2348AB9A1F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C75977B9D3E98AEEFDDE820 /* AppDelegate.swift */; };
 		E7227127738431B9CA49DA60 /* NotchWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C99A7818B9692BE3A3237E75 /* NotchWindowController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		21253425E6FA10293E2FFD4A /* NotchBeatApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchBeatApp.swift; sourceTree = "<group>"; };
 		5EBE1A010C9C568DF7EF30B9 /* VolumeController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VolumeController.swift; sourceTree = "<group>"; };
+		7C75977B9D3E98AEEFDDE820 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		7D3213245D2618045EA009B9 /* NotchMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchMetrics.swift; sourceTree = "<group>"; };
 		7F19FAF1275C541AB173F1F7 /* MediaMetadataService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaMetadataService.swift; sourceTree = "<group>"; };
 		898EE9859801623F36E78015 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C001B28DA5319FDF1493DCE6 /* LiquidGlassUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassUI.swift; sourceTree = "<group>"; };
@@ -26,6 +31,7 @@
 		C99A7818B9692BE3A3237E75 /* NotchWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchWindowController.swift; sourceTree = "<group>"; };
 		D463E53A2075B4EFF62193C8 /* GestureEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestureEngine.swift; sourceTree = "<group>"; };
 		E371951F75508989A077CFC5 /* LyricsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsService.swift; sourceTree = "<group>"; };
+		EC64A71BE0F2587FD91FC2F8 /* CompactNotchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactNotchView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -103,6 +109,8 @@
 		F2DD7F4510AC85ED32374B6D /* NotchWindowController */ = {
 			isa = PBXGroup;
 			children = (
+				EC64A71BE0F2587FD91FC2F8 /* CompactNotchView.swift */,
+				7D3213245D2618045EA009B9 /* NotchMetrics.swift */,
 				C99A7818B9692BE3A3237E75 /* NotchWindowController.swift */,
 			);
 			path = NotchWindowController;
@@ -111,6 +119,7 @@
 		F675FF9B723CACDA9AC52EC5 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				7C75977B9D3E98AEEFDDE820 /* AppDelegate.swift */,
 				21253425E6FA10293E2FFD4A /* NotchBeatApp.swift */,
 			);
 			path = App;
@@ -174,11 +183,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DFA3175B057F2A2348AB9A1F /* AppDelegate.swift in Sources */,
+				B68F48D70CDCD0AA188976C7 /* CompactNotchView.swift in Sources */,
 				0732678AD96EAF7126898805 /* GestureEngine.swift in Sources */,
 				852BCE6356651B307827CFA9 /* LiquidGlassUI.swift in Sources */,
 				BD741B1B99AB90F0372BE471 /* LyricsService.swift in Sources */,
 				2D36EB8D1A9988C8C2B7B781 /* MediaMetadataService.swift in Sources */,
 				CF607D3364BA55B9E3E6AD90 /* NotchBeatApp.swift in Sources */,
+				AA4978CC7D080FB667E9CFA7 /* NotchMetrics.swift in Sources */,
 				E7227127738431B9CA49DA60 /* NotchWindowController.swift in Sources */,
 				72522930F2F1674F82C61598 /* VolumeController.swift in Sources */,
 			);
