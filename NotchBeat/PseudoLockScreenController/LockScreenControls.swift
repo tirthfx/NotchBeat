@@ -35,3 +35,48 @@ struct TransportButtons: View {
         .buttonStyle(.plain)
     }
 }
+
+/// The frosted control pill (title/artist, scrubber, transport) shown below the
+/// album art in the expanded (L2) and lyrics (L3) lock-screen states.
+struct LockScreenControlPill: View {
+    let nowPlaying: NowPlaying
+    let onPlayPause: () -> Void
+    let onPrevious: () -> Void
+    let onNext: () -> Void
+    let onSeek: (TimeInterval) -> Void
+
+    var body: some View {
+        VStack(spacing: 14) {
+            VStack(spacing: 3) {
+                Text(nowPlaying.title)
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.white)
+                Text(nowPlaying.artist)
+                    .font(.system(size: 14))
+                    .foregroundStyle(.white.opacity(0.65))
+            }
+            .lineLimit(1)
+
+            ScrubberView(nowPlaying: nowPlaying, onSeek: onSeek, onActivity: {})
+
+            TransportButtons(
+                isPlaying: nowPlaying.isPlaying,
+                onPrevious: onPrevious,
+                onPlayPause: onPlayPause,
+                onNext: onNext,
+                primarySize: 30
+            )
+            .padding(.top, 2)
+        }
+        .padding(20)
+        .frame(width: 360)
+        .background {
+            let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+            ZStack {
+                shape.fill(.ultraThinMaterial)
+                shape.fill(.black.opacity(0.28))
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+    }
+}

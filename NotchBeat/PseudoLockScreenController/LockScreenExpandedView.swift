@@ -22,43 +22,14 @@ struct LockScreenExpandedView: View {
                 .matchedGeometryEffect(id: LockScreenMorph.art, in: namespace)
                 .shadow(color: .black.opacity(0.5), radius: 30, y: 14)
 
-            controlPill
-        }
-    }
-
-    private var controlPill: some View {
-        VStack(spacing: 14) {
-            VStack(spacing: 3) {
-                Text(nowPlaying.title)
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(.white)
-                Text(nowPlaying.artist)
-                    .font(.system(size: 14))
-                    .foregroundStyle(.white.opacity(0.65))
-            }
-            .lineLimit(1)
-
-            ScrubberView(nowPlaying: nowPlaying, onSeek: onSeek, onActivity: {})
-
-            TransportButtons(
-                isPlaying: nowPlaying.isPlaying,
-                onPrevious: onPrevious,
+            LockScreenControlPill(
+                nowPlaying: nowPlaying,
                 onPlayPause: onPlayPause,
+                onPrevious: onPrevious,
                 onNext: onNext,
-                primarySize: 30
+                onSeek: onSeek
             )
-            .padding(.top, 2)
         }
-        .padding(20)
-        .frame(width: 360)
-        .background {
-            let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
-            ZStack {
-                shape.fill(.ultraThinMaterial)
-                shape.fill(.black.opacity(0.28))
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
     }
 
     @ViewBuilder

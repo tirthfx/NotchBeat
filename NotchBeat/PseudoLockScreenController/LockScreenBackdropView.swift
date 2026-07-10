@@ -6,6 +6,7 @@ import SwiftUI
 /// (L2, image 2). The wallpaper dims toward black as it expands.
 struct LockScreenBackdropView: View {
     @ObservedObject var metadata: MediaMetadataService
+    @ObservedObject var lyrics: LyricsService
     @ObservedObject var ui: LockScreenUIState
     @Namespace private var morph
 
@@ -49,14 +50,8 @@ struct LockScreenBackdropView: View {
             .position(x: geo.size.width / 2, y: geo.size.height * 0.60)
             .transition(.opacity)
 
-        case .expanded, .lyrics:
-            // (.lyrics renders the expanded view until phase 8 adds the lyrics panel.)
-            ZStack {
-                // Click-away on the dimmed backdrop steps back down a level.
-                Color.clear
-                    .contentShape(Rectangle())
-                    .onTapGesture { ui.stepDown() }
-
+        case .expanded:
+            dimmedLayer {
                 LockScreenExpandedView(
                     nowPlaying: nowPlaying,
                     albumArt: metadata.albumArt,
@@ -68,8 +63,35 @@ struct LockScreenBackdropView: View {
                 )
                 .transition(.opacity)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+        case .lyrics:
+            dimmedLayer {
+                LockScreenLyricsView(
+                    lyrics: lyrics,
+                    track: nowPlaying,
+                    albumArt: metadata.albumArt,
+                    namespace: morph,
+                    onPlayPause: { Task { await metadata.togglePlayPause() } },
+                    onPrevious: { Task { await metadata.skipToPrevious() } },
+                    onNext: { Task { await metadata.skipToNext() } },
+                    onSeek: { position in Task { await metadata.seek(to: position) } }
+                )
+                .transition(.opacity)
+            }
         }
+    }
+
+    /// Centers `content` over a full-screen click-away catcher that steps back
+    /// down one level (lyrics → expanded → widget).
+    @ViewBuilder
+    private func dimmedLayer<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        ZStack {
+            Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture { ui.stepDown() }
+            content()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
