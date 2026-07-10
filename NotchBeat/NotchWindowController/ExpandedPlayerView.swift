@@ -2,7 +2,9 @@ import AppKit
 import SwiftUI
 
 /// Expanded player (PRD F2): larger album art, track info, scrubber, and
-/// transport controls on a Liquid Glass sheet growing down from the notch.
+/// transport controls on a solid-black sheet growing down from the notch, so
+/// it reads as the notch itself unfurling. (The LiquidGlassPanel wrapper stays
+/// for the Phase 4 lyrics panel, which is where the brief wants real glass.)
 struct ExpandedPlayerView: View {
     let nowPlaying: NowPlaying
     let albumArt: NSImage?
@@ -25,23 +27,21 @@ struct ExpandedPlayerView: View {
     }
 
     var body: some View {
-        LiquidGlassPanel(shape: panelShape) {
-            ZStack(alignment: .top) {
-                VStack(spacing: 0) {
-                    Color.clear.frame(height: layout.notchSize.height)
-                    content
-                }
-                // Opaque cap over the camera housing so the cutout reads as a
-                // deliberate design element instead of a hole in the glass.
-                UnevenRoundedRectangle(
-                    bottomLeadingRadius: 10,
-                    bottomTrailingRadius: 10,
-                    style: .continuous
-                )
+        ZStack(alignment: .top) {
+            // The whole sheet is opaque black and carries the morph, so the
+            // compact pill's black background grows continuously into the full
+            // panel — no separate camera cap needed when it's all black.
+            panelShape
                 .fill(.black)
                 .matchedGeometryEffect(id: NotchMorph.background, in: namespace)
-                .frame(width: layout.notchSize.width + 24, height: layout.notchSize.height)
+
+            VStack(spacing: 0) {
+                Color.clear.frame(height: layout.notchSize.height)
+                content
             }
+            // Fade the controls in slightly behind the panel's growth so the
+            // reveal feels like a curtain, not a hard cut.
+            .transition(.opacity.animation(.easeOut(duration: 0.22).delay(0.06)))
         }
         .frame(width: layout.panelSize.width, height: layout.panelSize.height)
     }

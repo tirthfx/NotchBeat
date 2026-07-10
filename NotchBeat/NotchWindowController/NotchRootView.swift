@@ -34,7 +34,11 @@ struct NotchRootView: View {
                     },
                     onScrubActivity: { ui.bumpActivity() }
                 )
-                .transition(.scale(scale: 0.94, anchor: .top).combined(with: .opacity))
+                // Both compact and expanded backgrounds are solid black, so an
+                // opacity cross-dissolve between them is invisible — the eye
+                // only sees the matched-geometry black shape smoothly growing,
+                // which is far smoother than a scale-from-top pop.
+                .transition(.opacity)
 
             case .active(let nowPlaying) where nowPlaying.isPlaying:
                 CompactNotchView(

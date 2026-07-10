@@ -5,8 +5,11 @@ import SwiftUI
 /// exactly opening in reverse.
 @MainActor
 final class NotchUIState: ObservableObject {
-    /// Soft spring with slight overshoot — "pulling back a curtain", not linear.
-    static let spring = Animation.spring(response: 0.38, dampingFraction: 0.72)
+    /// Fluid spring with just a hint of overshoot — "pulling back a curtain",
+    /// smooth rather than bouncy. `.smooth` is critically-damped by default;
+    /// the small extraBounce keeps a trace of life without the jarring
+    /// rebound a low damping fraction gives.
+    static let spring = Animation.smooth(duration: 0.5, extraBounce: 0.12)
     private static let idleTimeout: Duration = .seconds(6)
 
     @Published private(set) var isExpanded = false
