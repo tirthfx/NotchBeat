@@ -10,6 +10,7 @@ struct LockScreenLyricsView: View {
     @ObservedObject var lyrics: LyricsService
     let track: NowPlaying
     let albumArt: NSImage?
+    let accent: Color
     let namespace: Namespace.ID
     let onPlayPause: () -> Void
     let onPrevious: () -> Void
@@ -23,10 +24,13 @@ struct LockScreenLyricsView: View {
                     .frame(width: 220, height: 220)
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .matchedGeometryEffect(id: LockScreenMorph.art, in: namespace)
-                    .shadow(color: .black.opacity(0.5), radius: 26, y: 12)
+                    .shadow(color: .black.opacity(0.45), radius: 24, y: 12)
+                    // Accent bloom picked from the art itself.
+                    .shadow(color: accent.opacity(0.5), radius: 34)
 
                 LockScreenControlPill(
                     nowPlaying: track,
+                    accent: accent,
                     onPlayPause: onPlayPause,
                     onPrevious: onPrevious,
                     onNext: onNext,
@@ -57,7 +61,8 @@ struct LockScreenLyricsView: View {
                 currentSize: 26,
                 otherSize: 20,
                 lineSpacing: 16,
-                horizontalPadding: 0
+                horizontalPadding: 0,
+                currentColor: accent
             )
         case .loaded(.plain(let text)):
             PlainLyricsView(text: text, fontSize: 20, horizontalPadding: 0)
