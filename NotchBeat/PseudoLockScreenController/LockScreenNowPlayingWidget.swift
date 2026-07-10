@@ -8,6 +8,7 @@ import SwiftUI
 struct LockScreenNowPlayingWidget: View {
     let nowPlaying: NowPlaying
     let albumArt: NSImage?
+    let accent: Color
     let namespace: Namespace.ID
     let onExpand: () -> Void
     let onPlayPause: () -> Void
@@ -57,6 +58,8 @@ struct LockScreenNowPlayingWidget: View {
             ZStack {
                 shape.fill(.ultraThinMaterial)
                 shape.fill(.black.opacity(0.28))
+                // Faint accent rim picked from the album art.
+                shape.strokeBorder(accent.opacity(0.45), lineWidth: 1)
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))

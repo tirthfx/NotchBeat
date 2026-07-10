@@ -1,6 +1,7 @@
 import AppKit
 import Combine
 import Foundation
+import SwiftUI
 
 /// Abstraction boundary for the now-playing metadata source (ARCHITECTURE.md
 /// §3). v1 polls the Spotify Web API every ~2.5s; the UI only observes
@@ -19,7 +20,13 @@ final class MediaMetadataService: ObservableObject {
     }
 
     @Published private(set) var state: State = .idle
-    @Published private(set) var albumArt: NSImage?
+    @Published private(set) var albumArt: NSImage? {
+        // Recompute the accent tint whenever the art actually changes (the
+        // load path early-returns when the URL is unchanged, so this is rare).
+        didSet { accentColor = albumArt?.accentColor() ?? .white }
+    }
+    /// Vibrant color sampled from the current album art; .white when idle.
+    @Published private(set) var accentColor: Color = .white
 
     private let auth: SpotifyAuthManager
     private let client: SpotifyAPIClient

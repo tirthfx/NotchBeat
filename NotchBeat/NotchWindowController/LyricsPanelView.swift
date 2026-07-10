@@ -7,6 +7,7 @@ struct LyricsPanelView: View {
     @ObservedObject var lyrics: LyricsService
     let track: NowPlaying
     let layout: NotchLayout
+    var accent: Color = .white
 
     private var panelShape: UnevenRoundedRectangle {
         UnevenRoundedRectangle(
@@ -45,7 +46,7 @@ struct LyricsPanelView: View {
                     .tint(.white)
             }
         case .loaded(.synced(let lines)):
-            SyncedLyricsView(lines: lines, track: track)
+            SyncedLyricsView(lines: lines, track: track, currentColor: accent)
         case .loaded(.plain(let text)):
             PlainLyricsView(text: text)
         case .loaded(.unavailable):
@@ -78,6 +79,8 @@ struct SyncedLyricsView: View {
     var otherSize: CGFloat = 13
     var lineSpacing: CGFloat = 10
     var horizontalPadding: CGFloat = 24
+    /// Color of the line currently being sung (album-art accent); default white.
+    var currentColor: Color = .white
 
     @State private var currentIndex = 0
 
@@ -116,7 +119,7 @@ struct SyncedLyricsView: View {
         let isCurrent = line.index == currentIndex
         Text(line.text.isEmpty ? "♪" : line.text)
             .font(.system(size: isCurrent ? currentSize : otherSize, weight: isCurrent ? .bold : .medium))
-            .foregroundStyle(.white.opacity(isCurrent ? 1 : 0.38))
+            .foregroundStyle(isCurrent ? currentColor : Color.white.opacity(0.38))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .animation(.easeInOut(duration: 0.25), value: isCurrent)

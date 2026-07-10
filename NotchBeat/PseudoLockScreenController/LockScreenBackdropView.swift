@@ -1,31 +1,32 @@
 import AppKit
 import SwiftUI
 
-/// The lock-screen backdrop: wallpaper + clock, plus the now-playing surface
-/// that morphs between the compact widget (L1, image 1) and the expanded view
-/// (L2, image 2). The wallpaper dims toward black as it expands.
+/// The lock-screen backdrop: wallpaper + liquid-glass clock, plus the
+/// now-playing surface that morphs between the compact widget (L1), the
+/// expanded view (L2), and lyrics (L3). Expanding blurs the wallpaper (rather
+/// than dimming it to black) and drops the clock into a small top-center glass
+/// readout, so the lyrics state matches the Apple-Music reference (image 2).
 struct LockScreenBackdropView: View {
     @ObservedObject var metadata: MediaMetadataService
     @ObservedObject var lyrics: LyricsService
     @ObservedObject var ui: LockScreenUIState
     @Namespace private var morph
 
-    /// Wallpaper stays bright at the widget level, dims near-black once expanded.
-    private var scrim: Double { ui.presentation == .widget ? 0 : 0.92 }
+    private var isExpanded: Bool { ui.presentation != .widget }
+    /// Frost the wallpaper once expanded instead of blacking it out.
+    private var backdropBlur: CGFloat { isExpanded ? 60 : 0 }
+    /// A light tint only — just enough to keep white text legible over the blur.
+    private var backdropTint: Double { isExpanded ? 0.34 : 0 }
 
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                WallpaperView()
-                Color.black.opacity(scrim).ignoresSafeArea()
+                WallpaperView(blurRadius: backdropBlur)
+                Color.black.opacity(backdropTint).ignoresSafeArea()
 
-                ClockView()
-                    .position(x: geo.size.width / 2, y: max(96, geo.size.height * 0.17))
-
-                if case .active(let nowPlaying) = metadata.state {
-                    nowPlayingSurface(nowPlaying, in: geo)
-                }
+                content(in: geo)
             }
+            .animation(.easeInOut(duration: 0.45), value: isExpanded)
             // Flips only on idle↔active, not on every poll, so the surface fades
             // in/out cleanly without re-animating as playback progresses.
             .animation(.easeInOut(duration: 0.3), value: metadata.state == .idle)
@@ -34,70 +35,93 @@ struct LockScreenBackdropView: View {
     }
 
     @ViewBuilder
-    private func nowPlayingSurface(_ nowPlaying: NowPlaying, in geo: GeometryProxy) -> some View {
+    private func content(in geo: GeometryProxy) -> some View {
         switch ui.presentation {
         case .widget:
-            LockScreenNowPlayingWidget(
-                nowPlaying: nowPlaying,
+            ZStack {
+                GlassClockView(compact: false)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .padding(.top, max(72, geo.size.height * 0.12))
+
+                if case .active(let nowPlaying) = metadata.state {
+                    widget(nowPlaying, in: geo)
+                }
+            }
+
+        case .expanded, .lyrics:
+            ZStack {
+                // Click-away on the frosted backdrop steps back down a level.
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture { ui.stepDown() }
+
+                VStack(spacing: 0) {
+                    GlassClockView(compact: true)
+                        .padding(.top, max(40, geo.size.height * 0.06))
+                    Spacer(minLength: 0)
+                    if case .active(let nowPlaying) = metadata.state {
+                        expandedContent(nowPlaying)
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    private func widget(_ nowPlaying: NowPlaying, in geo: GeometryProxy) -> some View {
+        LockScreenNowPlayingWidget(
+            nowPlaying: nowPlaying,
+            albumArt: metadata.albumArt,
+            accent: metadata.accentColor,
+            namespace: morph,
+            onExpand: { ui.expand() },
+            onPlayPause: { Task { await metadata.togglePlayPause() } },
+            onPrevious: { Task { await metadata.skipToPrevious() } },
+            onNext: { Task { await metadata.skipToNext() } },
+            onSeek: { position in Task { await metadata.seek(to: position) } }
+        )
+        .position(x: geo.size.width / 2, y: geo.size.height * 0.60)
+        .transition(.opacity)
+    }
+
+    @ViewBuilder
+    private func expandedContent(_ nowPlaying: NowPlaying) -> some View {
+        switch ui.presentation {
+        case .lyrics:
+            LockScreenLyricsView(
+                lyrics: lyrics,
+                track: nowPlaying,
                 albumArt: metadata.albumArt,
+                accent: metadata.accentColor,
                 namespace: morph,
-                onExpand: { ui.expand() },
                 onPlayPause: { Task { await metadata.togglePlayPause() } },
                 onPrevious: { Task { await metadata.skipToPrevious() } },
                 onNext: { Task { await metadata.skipToNext() } },
                 onSeek: { position in Task { await metadata.seek(to: position) } }
             )
-            .position(x: geo.size.width / 2, y: geo.size.height * 0.60)
             .transition(.opacity)
-
-        case .expanded:
-            dimmedLayer {
-                LockScreenExpandedView(
-                    nowPlaying: nowPlaying,
-                    albumArt: metadata.albumArt,
-                    namespace: morph,
-                    onPlayPause: { Task { await metadata.togglePlayPause() } },
-                    onPrevious: { Task { await metadata.skipToPrevious() } },
-                    onNext: { Task { await metadata.skipToNext() } },
-                    onSeek: { position in Task { await metadata.seek(to: position) } }
-                )
-                .transition(.opacity)
-            }
-
-        case .lyrics:
-            dimmedLayer {
-                LockScreenLyricsView(
-                    lyrics: lyrics,
-                    track: nowPlaying,
-                    albumArt: metadata.albumArt,
-                    namespace: morph,
-                    onPlayPause: { Task { await metadata.togglePlayPause() } },
-                    onPrevious: { Task { await metadata.skipToPrevious() } },
-                    onNext: { Task { await metadata.skipToNext() } },
-                    onSeek: { position in Task { await metadata.seek(to: position) } }
-                )
-                .transition(.opacity)
-            }
+        default:
+            LockScreenExpandedView(
+                nowPlaying: nowPlaying,
+                albumArt: metadata.albumArt,
+                accent: metadata.accentColor,
+                namespace: morph,
+                onPlayPause: { Task { await metadata.togglePlayPause() } },
+                onPrevious: { Task { await metadata.skipToPrevious() } },
+                onNext: { Task { await metadata.skipToNext() } },
+                onSeek: { position in Task { await metadata.seek(to: position) } }
+            )
+            .transition(.opacity)
         }
-    }
-
-    /// Centers `content` over a full-screen click-away catcher that steps back
-    /// down one level (lyrics → expanded → widget).
-    @ViewBuilder
-    private func dimmedLayer<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        ZStack {
-            Color.clear
-                .contentShape(Rectangle())
-                .onTapGesture { ui.stepDown() }
-            content()
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 
 /// Fills the window with the current desktop wallpaper (aspect-fill), falling
-/// back to a dark gradient if it can't be read.
+/// back to a dark gradient if it can't be read. `blurRadius` frosts it when the
+/// now-playing surface is expanded; a slight scale hides the blurred edges.
 private struct WallpaperView: View {
+    var blurRadius: CGFloat = 0
     @State private var image: NSImage?
 
     var body: some View {
@@ -117,6 +141,8 @@ private struct WallpaperView: View {
             }
             .frame(width: geo.size.width, height: geo.size.height)
             .clipped()
+            .blur(radius: blurRadius)
+            .scaleEffect(blurRadius > 0 ? 1.08 : 1)
         }
         .ignoresSafeArea()
         .task { loadWallpaper() }
@@ -129,20 +155,39 @@ private struct WallpaperView: View {
     }
 }
 
-/// Big time + date, updating each second, styled like the iOS/macOS lock screen.
-private struct ClockView: View {
+/// Liquid-glass clock (reference image 2): translucent frosted numerals over the
+/// blurred wallpaper with a soft light bloom. `compact` shrinks it for the
+/// expanded/lyrics states, where it sits small at the top.
+private struct GlassClockView: View {
+    var compact: Bool
+
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
-            VStack(spacing: 0) {
+            VStack(spacing: compact ? 0 : 2) {
                 Text(context.date, format: .dateTime.weekday(.abbreviated).month(.abbreviated).day())
-                    .font(.system(size: 22, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.white.opacity(0.92))
-                Text(context.date, format: .dateTime.hour().minute())
-                    .font(.system(size: 96, weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
-                    .monospacedDigit()
+                    .font(.system(size: compact ? 18 : 22, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .shadow(color: .black.opacity(0.3), radius: 6, y: 1)
+
+                glassNumerals(
+                    Text(context.date, format: .dateTime.hour().minute()),
+                    size: compact ? 78 : 96
+                )
             }
-            .shadow(color: .black.opacity(0.35), radius: 18, y: 4)
         }
+    }
+
+    /// Frosted-glass numerals: material-filled glyphs (so the blurred wallpaper
+    /// shows through) brightened by a translucent white overlay, with a soft
+    /// white bloom and a dark shadow for legibility on light wallpapers.
+    private func glassNumerals(_ text: Text, size: CGFloat) -> some View {
+        let styled = text
+            .font(.system(size: size, weight: .bold, design: .rounded))
+            .monospacedDigit()
+        return styled
+            .foregroundStyle(.regularMaterial)
+            .overlay { styled.foregroundStyle(.white.opacity(0.4)) }
+            .shadow(color: .white.opacity(0.25), radius: 16)
+            .shadow(color: .black.opacity(0.28), radius: 10, y: 3)
     }
 }
