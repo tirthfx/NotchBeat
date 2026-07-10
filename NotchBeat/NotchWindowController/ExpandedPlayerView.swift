@@ -16,7 +16,7 @@ struct ExpandedPlayerView: View {
     let onSeek: (TimeInterval) -> Void
     let onScrubActivity: () -> Void
 
-    private var artSide: CGFloat { NotchLayout.panelContentHeight - 40 }
+    private var artSide: CGFloat { NotchLayout.playerContentHeight - 40 }
 
     private var panelShape: UnevenRoundedRectangle {
         UnevenRoundedRectangle(
@@ -43,7 +43,7 @@ struct ExpandedPlayerView: View {
             // reveal feels like a curtain, not a hard cut.
             .transition(.opacity.animation(.easeOut(duration: 0.22).delay(0.06)))
         }
-        .frame(width: layout.panelSize.width, height: layout.panelSize.height)
+        .frame(width: layout.playerPanelSize.width, height: layout.playerPanelSize.height)
     }
 
     private var content: some View {

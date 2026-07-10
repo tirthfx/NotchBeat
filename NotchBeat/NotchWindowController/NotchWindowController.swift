@@ -3,18 +3,19 @@ import Combine
 import SwiftUI
 
 /// Owns the borderless, transparent, always-on-top panel over the notch and
-/// manages the idle / compact / expanded interaction states (ARCHITECTURE.md
-/// §3). The panel is fixed at the expanded bounds and never resizes — SwiftUI
-/// animates content within it, and hit-testing is restricted to the currently
-/// visible region so the empty remainder passes clicks through.
+/// manages the compact / player / lyrics interaction states (ARCHITECTURE.md
+/// §3). The panel is fixed at the largest (lyrics) bounds and never resizes —
+/// SwiftUI animates content within it, and hit-testing is restricted to the
+/// active surface's rect so the empty remainder passes clicks through.
 @MainActor
 final class NotchWindowController {
     let ui = NotchUIState()
 
     private let metadata: MediaMetadataService
+    private let lyrics = LyricsService()
     private var window: NSPanel?
     private var layout: NotchLayout?
-    private var panelScreenRect: NSRect = .zero
+    private var windowScreenFrame: NSRect = .zero
     private var screenObserver: NSObjectProtocol?
     private var clickAwayMonitor: Any?
     private var cancellables = Set<AnyCancellable>()
@@ -35,10 +36,11 @@ final class NotchWindowController {
             Task { @MainActor in self?.rebuildWindow() }
         }
 
-        ui.$isExpanded
+        ui.$presentation
+            .map { $0 != .compact }
             .removeDuplicates()
-            .sink { [weak self] expanded in
-                if expanded {
+            .sink { [weak self] panelOpen in
+                if panelOpen {
                     self?.installClickAwayMonitor()
                 } else {
                     self?.removeClickAwayMonitor()
@@ -47,7 +49,7 @@ final class NotchWindowController {
             .store(in: &cancellables)
 
         // Track gone entirely (stopped, disconnected): nothing left to show
-        // expanded, and the stale panel would otherwise keep blocking clicks.
+        // open, and the stale panel would otherwise keep blocking clicks.
         metadata.$state
             .sink { [weak self] state in
                 if case .idle = state { self?.ui.collapse() }
@@ -66,12 +68,7 @@ final class NotchWindowController {
         let layout = NotchLayout(notchSize: metrics.notchRect.size)
         self.layout = layout
         let frame = layout.windowFrame(for: metrics)
-        panelScreenRect = NSRect(
-            x: frame.minX + layout.panelRect.minX,
-            y: frame.maxY - layout.panelRect.maxY,
-            width: layout.panelRect.width,
-            height: layout.panelRect.height
-        )
+        windowScreenFrame = frame
 
         let panel = NotchPanel(
             contentRect: frame,
@@ -91,10 +88,13 @@ final class NotchWindowController {
         panel.hidesOnDeactivate = false
 
         let hostingView = NotchHostingView(
-            rootView: NotchRootView(metadata: metadata, ui: ui, layout: layout)
+            rootView: NotchRootView(metadata: metadata, ui: ui, lyrics: lyrics, layout: layout)
         )
         hostingView.interactiveRect = { [weak self] in
             self?.currentInteractiveRect() ?? .zero
+        }
+        hostingView.onSwipe = { [weak self] direction in
+            self?.handleSwipe(direction)
         }
         panel.contentView = hostingView
         panel.orderFrontRegardless()
@@ -106,11 +106,25 @@ final class NotchWindowController {
     /// window is beneath.
     private func currentInteractiveRect() -> CGRect {
         guard let layout, case .active(let nowPlaying) = metadata.state else { return .zero }
-        if ui.isExpanded { return layout.panelRect }
-        return nowPlaying.isPlaying ? layout.compactRect : .zero
+        switch ui.presentation {
+        case .compact:
+            return nowPlaying.isPlaying ? layout.compactRect : .zero
+        case .player, .lyrics:
+            return layout.rect(for: ui.presentation)
+        }
     }
 
-    // MARK: - Click-away collapse (PRD F2)
+    // MARK: - Two-finger swipe (PRD F3)
+
+    private func handleSwipe(_ direction: SwipeDirection) {
+        guard case .active = metadata.state else { return }
+        switch direction {
+        case .left:  ui.showLyrics()      // right-to-left reveals lyrics
+        case .right: ui.returnToPlayer()  // left-to-right returns to the player
+        }
+    }
+
+    // MARK: - Click-away dismiss (PRD F2 / F3)
 
     /// Global monitors only see events delivered to *other* apps — exactly the
     /// "clicked somewhere else" signal. Clicks on the panel itself never reach
@@ -121,9 +135,9 @@ final class NotchWindowController {
             matching: [.leftMouseDown, .rightMouseDown]
         ) { [weak self] _ in
             Task { @MainActor [weak self] in
-                guard let self, self.ui.isExpanded else { return }
-                if !self.panelScreenRect.contains(NSEvent.mouseLocation) {
-                    self.ui.collapse()
+                guard let self, self.ui.isPanelOpen else { return }
+                if !self.currentPanelScreenRect().contains(NSEvent.mouseLocation) {
+                    self.ui.dismissFromClickAway()
                 }
             }
         }
@@ -135,6 +149,23 @@ final class NotchWindowController {
             clickAwayMonitor = nil
         }
     }
+
+    /// The active panel's rect in screen coordinates (bottom-left origin).
+    private func currentPanelScreenRect() -> NSRect {
+        guard let layout else { return .zero }
+        let content = layout.rect(for: ui.presentation)
+        return NSRect(
+            x: windowScreenFrame.minX + content.minX,
+            y: windowScreenFrame.maxY - content.maxY,
+            width: content.width,
+            height: content.height
+        )
+    }
+}
+
+enum SwipeDirection {
+    case left
+    case right
 }
 
 /// Borderless nonactivating panel: clicking its controls must not activate
@@ -145,16 +176,55 @@ private final class NotchPanel: NSPanel {
     override var canBecomeMain: Bool { false }
 }
 
-/// Hosting view that only accepts mouse events inside `interactiveRect`,
-/// letting the rest of the (mostly empty) window pass clicks through.
+/// Hosting view that (a) only accepts mouse events inside `interactiveRect`,
+/// letting the rest of the mostly-empty window pass clicks through, and
+/// (b) recognizes a deliberate two-finger horizontal swipe from trackpad
+/// scroll events (PRD F3).
 private final class NotchHostingView<Content: View>: NSHostingView<Content> {
     var interactiveRect: () -> CGRect = { .zero }
+    var onSwipe: (SwipeDirection) -> Void = { _ in }
+
+    // Swipe accumulation for the in-progress gesture.
+    private var swipeAccumX: CGFloat = 0
+    private var swipeAccumY: CGFloat = 0
+    private var swipeFired = false
+    private let swipeThreshold: CGFloat = 42
 
     override func hitTest(_ point: NSPoint) -> NSView? {
         let local = convert(point, from: superview)
         let fromTop = isFlipped ? local.y : bounds.height - local.y
         guard interactiveRect().contains(CGPoint(x: local.x, y: fromTop)) else { return nil }
         return super.hitTest(point)
+    }
+
+    override func scrollWheel(with event: NSEvent) {
+        switch event.phase {
+        case .began:
+            swipeAccumX = 0
+            swipeAccumY = 0
+            swipeFired = false
+        case .changed:
+            swipeAccumX += event.scrollingDeltaX
+            swipeAccumY += event.scrollingDeltaY
+            // Fire once per gesture, only when the motion is clearly horizontal
+            // so vertical lyric scrolling never triggers a mode change.
+            if !swipeFired,
+               abs(swipeAccumX) > swipeThreshold,
+               abs(swipeAccumX) > abs(swipeAccumY) * 1.6 {
+                swipeFired = true
+                // Assumes natural scrolling: fingers moving right-to-left
+                // produce a negative cumulative deltaX. Flip if inverted.
+                onSwipe(swipeAccumX < 0 ? .left : .right)
+            }
+        case .ended, .cancelled:
+            swipeAccumX = 0
+            swipeAccumY = 0
+            swipeFired = false
+        default:
+            break
+        }
+        // Forward so the lyrics ScrollView still scrolls vertically.
+        super.scrollWheel(with: event)
     }
 
     required init(rootView: Content) {

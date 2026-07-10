@@ -1,12 +1,25 @@
 import AppKit
 
+/// Which surface the notch is currently presenting. Drives both the SwiftUI
+/// view switch and the window controller's hit-testing.
+enum NotchPresentation: Equatable {
+    /// Default now-playing strip (or nothing, when idle).
+    case compact
+    /// Expanded player (PRD F2).
+    case player
+    /// Synced lyrics panel (PRD F3).
+    case lyrics
+}
+
 /// Single source of geometry shared by the SwiftUI views and the window
-/// controller's hit-testing. The window itself is fixed at the expanded
-/// bounds; everything visible is laid out inside it.
+/// controller's hit-testing. The window itself is fixed at the largest
+/// (lyrics) bounds; everything visible is laid out top-anchored inside it, and
+/// the controller restricts mouse events to the active surface's rect.
 struct NotchLayout {
     static let leftWingWidth: CGFloat = 44
     static let rightWingWidth: CGFloat = 124
-    static let panelContentHeight: CGFloat = 150
+    static let playerContentHeight: CGFloat = 150
+    static let lyricsContentHeight: CGFloat = 300
     static let panelBottomRadius: CGFloat = 18
 
     let notchSize: CGSize
@@ -23,17 +36,24 @@ struct NotchLayout {
     /// window's horizontal center.
     var compactOffsetX: CGFloat { (Self.rightWingWidth - Self.leftWingWidth) / 2 }
 
-    var panelSize: CGSize {
+    var playerPanelSize: CGSize {
         CGSize(
             width: max(400, compactSize.width + 48),
-            height: notchSize.height + Self.panelContentHeight
+            height: notchSize.height + Self.playerContentHeight
+        )
+    }
+
+    var lyricsPanelSize: CGSize {
+        CGSize(
+            width: max(playerPanelSize.width, 440),
+            height: notchSize.height + Self.lyricsContentHeight
         )
     }
 
     var windowSize: CGSize {
         CGSize(
-            width: max(notchSize.width + 2 * max(Self.leftWingWidth, Self.rightWingWidth), panelSize.width),
-            height: panelSize.height
+            width: max(notchSize.width + 2 * max(Self.leftWingWidth, Self.rightWingWidth), lyricsPanelSize.width),
+            height: lyricsPanelSize.height
         )
     }
 
@@ -48,13 +68,20 @@ struct NotchLayout {
         )
     }
 
-    var panelRect: CGRect {
-        CGRect(
-            x: (windowSize.width - panelSize.width) / 2,
-            y: 0,
-            width: panelSize.width,
-            height: panelSize.height
-        )
+    var playerRect: CGRect { topCenteredRect(playerPanelSize) }
+    var lyricsRect: CGRect { topCenteredRect(lyricsPanelSize) }
+
+    /// Window-coordinate hit rect for a presentation.
+    func rect(for presentation: NotchPresentation) -> CGRect {
+        switch presentation {
+        case .compact: return compactRect
+        case .player: return playerRect
+        case .lyrics: return lyricsRect
+        }
+    }
+
+    private func topCenteredRect(_ size: CGSize) -> CGRect {
+        CGRect(x: (windowSize.width - size.width) / 2, y: 0, width: size.width, height: size.height)
     }
 
     /// Window frame in screen coordinates: centered on the cutout, flush to

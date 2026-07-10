@@ -10,6 +10,7 @@
 		0732678AD96EAF7126898805 /* GestureEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = D463E53A2075B4EFF62193C8 /* GestureEngine.swift */; };
 		1B21A56838FE8FD8C02B0907 /* PKCE.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DDE8CB4F434738E3DA92CE4 /* PKCE.swift */; };
 		2D36EB8D1A9988C8C2B7B781 /* MediaMetadataService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F19FAF1275C541AB173F1F7 /* MediaMetadataService.swift */; };
+		316A63FA9FCD92E88E0BD9A0 /* LyricsPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81D658A3FC6D7C63D43E2149 /* LyricsPanelView.swift */; };
 		57EAB3E0EA2FA7D3A9EFF38A /* NotchRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A862BCC79D94A263060B84F3 /* NotchRootView.swift */; };
 		5BB1E43ADDFAFED421D13ACF /* MenuBarContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CE226CBE5A055D67B715329 /* MenuBarContentView.swift */; };
 		72522930F2F1674F82C61598 /* VolumeController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EBE1A010C9C568DF7EF30B9 /* VolumeController.swift */; };
@@ -39,6 +40,7 @@
 		7C75977B9D3E98AEEFDDE820 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7D3213245D2618045EA009B9 /* NotchMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchMetrics.swift; sourceTree = "<group>"; };
 		7F19FAF1275C541AB173F1F7 /* MediaMetadataService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaMetadataService.swift; sourceTree = "<group>"; };
+		81D658A3FC6D7C63D43E2149 /* LyricsPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsPanelView.swift; sourceTree = "<group>"; };
 		898EE9859801623F36E78015 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		A862BCC79D94A263060B84F3 /* NotchRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchRootView.swift; sourceTree = "<group>"; };
 		C001B28DA5319FDF1493DCE6 /* LiquidGlassUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassUI.swift; sourceTree = "<group>"; };
@@ -130,6 +132,7 @@
 			children = (
 				EC64A71BE0F2587FD91FC2F8 /* CompactNotchView.swift */,
 				0C0A326FFF2D90FCF3CA1C1C /* ExpandedPlayerView.swift */,
+				81D658A3FC6D7C63D43E2149 /* LyricsPanelView.swift */,
 				D87D141A7BB7819335674E9B /* NotchLayout.swift */,
 				7D3213245D2618045EA009B9 /* NotchMetrics.swift */,
 				A862BCC79D94A263060B84F3 /* NotchRootView.swift */,
@@ -212,6 +215,7 @@
 				7CE2042F64E912316794D314 /* ExpandedPlayerView.swift in Sources */,
 				0732678AD96EAF7126898805 /* GestureEngine.swift in Sources */,
 				852BCE6356651B307827CFA9 /* LiquidGlassUI.swift in Sources */,
+				316A63FA9FCD92E88E0BD9A0 /* LyricsPanelView.swift in Sources */,
 				BD741B1B99AB90F0372BE471 /* LyricsService.swift in Sources */,
 				2D36EB8D1A9988C8C2B7B781 /* MediaMetadataService.swift in Sources */,
 				5BB1E43ADDFAFED421D13ACF /* MenuBarContentView.swift in Sources */,

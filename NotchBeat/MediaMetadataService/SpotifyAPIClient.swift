@@ -5,6 +5,7 @@ struct NowPlaying: Equatable {
     var trackID: String
     var title: String
     var artist: String
+    var albumName: String
     var albumArtURL: URL?
     var isPlaying: Bool
     /// Playback position at `fetchedAt`, in seconds.
@@ -69,6 +70,7 @@ final class SpotifyAPIClient {
             trackID: item.id ?? item.name,
             title: item.name,
             artist: item.artists.map(\.name).joined(separator: ", "),
+            albumName: item.album.name,
             albumArtURL: art.flatMap { URL(string: $0.url) },
             isPlaying: payload.isPlaying,
             progress: TimeInterval(payload.progressMs ?? 0) / 1000,
@@ -154,6 +156,7 @@ private struct CurrentlyPlayingResponse: Decodable {
     }
 
     struct Album: Decodable {
+        let name: String
         let images: [AlbumImage]
     }
 
