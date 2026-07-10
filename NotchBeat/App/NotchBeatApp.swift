@@ -9,6 +9,7 @@ struct NotchBeatApp: App {
         MenuBarExtra("NotchBeat", systemImage: "music.note") {
             MenuBarContentView(
                 auth: appDelegate.authManager,
+                gestureEngine: appDelegate.gestureEngine,
                 onToggleLockScreen: { appDelegate.toggleLockScreen() }
             )
         }

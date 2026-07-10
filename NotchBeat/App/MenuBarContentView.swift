@@ -4,6 +4,7 @@ import SwiftUI
 
 struct MenuBarContentView: View {
     @ObservedObject var auth: SpotifyAuthManager
+    @ObservedObject var gestureEngine: GestureEngine
     let onToggleLockScreen: () -> Void
 
     var body: some View {
@@ -29,6 +30,12 @@ struct MenuBarContentView: View {
         Button("Toggle Lock Screen  (⌃⌘L)") {
             onToggleLockScreen()
         }
+        // Opt-in: enabling prompts for Input Monitoring the first time, since
+        // the left-edge volume slide reads raw trackpad data (PRD F4).
+        Toggle("Left-edge Volume Gesture", isOn: Binding(
+            get: { gestureEngine.isEnabled },
+            set: { gestureEngine.setEnabled($0) }
+        ))
         Divider()
         Button("Quit NotchBeat") {
             NSApplication.shared.terminate(nil)
