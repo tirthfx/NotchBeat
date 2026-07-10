@@ -2,16 +2,36 @@ import AppKit
 import SwiftUI
 
 /// The lock-screen backdrop (PRD §3.2 L1, reference image 1): the desktop
-/// wallpaper filling the screen with a large clock + date near the top. The
-/// now-playing widget is layered on in phase 6.
+/// wallpaper filling the screen, a large clock + date near the top, and the
+/// live now-playing widget floating in the lower-middle when a track is active.
 struct LockScreenBackdropView: View {
+    @ObservedObject var metadata: MediaMetadataService
+
     var body: some View {
-        ZStack(alignment: .top) {
-            WallpaperView()
-            ClockView()
-                .padding(.top, 64)
+        GeometryReader { geo in
+            ZStack(alignment: .top) {
+                WallpaperView()
+
+                ClockView()
+                    .position(x: geo.size.width / 2, y: max(96, geo.size.height * 0.17))
+
+                if case .active(let nowPlaying) = metadata.state {
+                    LockScreenNowPlayingWidget(
+                        nowPlaying: nowPlaying,
+                        albumArt: metadata.albumArt,
+                        onPlayPause: { Task { await metadata.togglePlayPause() } },
+                        onPrevious: { Task { await metadata.skipToPrevious() } },
+                        onNext: { Task { await metadata.skipToNext() } },
+                        onSeek: { position in Task { await metadata.seek(to: position) } }
+                    )
+                    .position(x: geo.size.width / 2, y: geo.size.height * 0.60)
+                    .transition(.opacity)
+                }
+            }
+            // Flips only on idle↔active, not on every poll, so the widget fades
+            // in/out cleanly without re-animating as playback progresses.
+            .animation(.easeInOut(duration: 0.3), value: metadata.state == .idle)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea()
     }
 }

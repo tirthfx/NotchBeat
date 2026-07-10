@@ -11,9 +11,14 @@ import SwiftUI
 /// not overlay the password screen or gate unlock.
 @MainActor
 final class PseudoLockScreenController {
+    private let metadata: MediaMetadataService
     private var window: LockScreenWindow?
     private var hotKey: GlobalHotKey?
     private(set) var isVisible = false
+
+    init(metadata: MediaMetadataService) {
+        self.metadata = metadata
+    }
 
     /// Registers the global ⌃⌘L toggle. Call once at launch.
     func installHotKey() {
@@ -47,7 +52,7 @@ final class PseudoLockScreenController {
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         window.isReleasedWhenClosed = false
         window.onDismiss = { [weak self] in self?.hide() }
-        window.contentView = NSHostingView(rootView: LockScreenBackdropView())
+        window.contentView = NSHostingView(rootView: LockScreenBackdropView(metadata: metadata))
 
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
