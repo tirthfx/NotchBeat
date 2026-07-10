@@ -31,24 +31,34 @@ final class SpotifyAuthManager: NSObject, ObservableObject {
     }
 
     static let redirectURI = "notchbeat://auth-callback"
-    // Read scopes now; user-modify-playback-state joins in Phase 3 (transport
-    // controls), which will simply prompt the user to re-approve.
-    private static let scopes = "user-read-currently-playing user-read-playback-state"
+    private static let controlScope = "user-modify-playback-state"
+    private static let scopes = "user-read-currently-playing user-read-playback-state "
+        + controlScope
 
     private enum Keys {
         static let accessToken = "spotify.accessToken"
         static let refreshToken = "spotify.refreshToken"
         static let tokenExpiry = "spotify.tokenExpiry"
+        static let grantedScopes = "spotify.grantedScopes"
     }
 
     /// True when a refresh token is stored; drives menu state and polling.
     @Published private(set) var isConnected: Bool
+
+    /// Scopes the stored token was actually granted. Tokens issued before
+    /// Phase 3 lack the playback-control scope until the user reconnects.
+    @Published private(set) var grantedScopes: Set<String>
+
+    var canControlPlayback: Bool { grantedScopes.contains(Self.controlScope) }
 
     private let defaults = UserDefaults.standard
     private var activeSession: ASWebAuthenticationSession?
 
     override init() {
         isConnected = defaults.string(forKey: Keys.refreshToken) != nil
+        grantedScopes = Set(
+            (defaults.string(forKey: Keys.grantedScopes) ?? "").split(separator: " ").map(String.init)
+        )
         super.init()
     }
 
@@ -123,7 +133,9 @@ final class SpotifyAuthManager: NSObject, ObservableObject {
         defaults.removeObject(forKey: Keys.accessToken)
         defaults.removeObject(forKey: Keys.refreshToken)
         defaults.removeObject(forKey: Keys.tokenExpiry)
+        defaults.removeObject(forKey: Keys.grantedScopes)
         isConnected = false
+        grantedScopes = []
     }
 
     // MARK: - Token access
@@ -165,6 +177,7 @@ final class SpotifyAuthManager: NSObject, ObservableObject {
         let accessToken: String
         let refreshToken: String?
         let expiresIn: Int
+        let scope: String?
     }
 
     private func store(_ tokens: TokenResponse) {
@@ -172,6 +185,10 @@ final class SpotifyAuthManager: NSObject, ObservableObject {
         defaults.set(Date().addingTimeInterval(TimeInterval(tokens.expiresIn)), forKey: Keys.tokenExpiry)
         if let refreshToken = tokens.refreshToken {
             defaults.set(refreshToken, forKey: Keys.refreshToken)
+        }
+        if let scope = tokens.scope {
+            defaults.set(scope, forKey: Keys.grantedScopes)
+            grantedScopes = Set(scope.split(separator: " ").map(String.init))
         }
         isConnected = true
     }

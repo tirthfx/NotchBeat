@@ -1,33 +1,29 @@
+import AppKit
 import SwiftUI
 
 /// Compact now-playing strip: a black pill that reads as an extension of the
 /// physical notch — album art in the left wing, track info in the right wing.
-/// The center section sits behind the cutout and is never visible. Renders
-/// nothing at all when idle, so the notch reverts to a normal notch.
+/// The center section sits behind the cutout and is never visible. Tapping
+/// expands into the full player (PRD F2).
 struct CompactNotchView: View {
-    @ObservedObject var metadata: MediaMetadataService
-    let leftWingWidth: CGFloat
-    let notchWidth: CGFloat
-    let rightWingWidth: CGFloat
-    let height: CGFloat
+    let nowPlaying: NowPlaying
+    let albumArt: NSImage?
+    let layout: NotchLayout
+    let namespace: Namespace.ID
+    let onTap: () -> Void
 
-    private var artSize: CGFloat { height - 10 }
+    private var artSize: CGFloat { layout.notchSize.height - 10 }
 
     var body: some View {
-        if case .playing(let nowPlaying) = metadata.state {
-            pill(for: nowPlaying)
-        }
-    }
-
-    private func pill(for nowPlaying: NowPlaying) -> some View {
         HStack(spacing: 0) {
-            albumArt
+            artwork
                 .frame(width: artSize, height: artSize)
                 .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-                .frame(width: leftWingWidth, height: height)
+                .matchedGeometryEffect(id: NotchMorph.albumArt, in: namespace)
+                .frame(width: NotchLayout.leftWingWidth, height: layout.notchSize.height)
 
             Color.clear
-                .frame(width: notchWidth, height: height)
+                .frame(width: layout.notchSize.width, height: layout.notchSize.height)
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(nowPlaying.title)
@@ -39,7 +35,7 @@ struct CompactNotchView: View {
             }
             .lineLimit(1)
             .padding(.trailing, 10)
-            .frame(width: rightWingWidth, height: height, alignment: .leading)
+            .frame(width: NotchLayout.rightWingWidth, height: layout.notchSize.height, alignment: .leading)
         }
         .background {
             UnevenRoundedRectangle(
@@ -48,13 +44,16 @@ struct CompactNotchView: View {
                 style: .continuous
             )
             .fill(.black)
+            .matchedGeometryEffect(id: NotchMorph.background, in: namespace)
         }
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onTap)
     }
 
     @ViewBuilder
-    private var albumArt: some View {
-        if let image = metadata.albumArt {
-            Image(nsImage: image)
+    private var artwork: some View {
+        if let albumArt {
+            Image(nsImage: albumArt)
                 .resizable()
                 .aspectRatio(contentMode: .fill)
         } else {

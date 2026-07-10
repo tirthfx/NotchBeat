@@ -10,34 +10,42 @@
 		0732678AD96EAF7126898805 /* GestureEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = D463E53A2075B4EFF62193C8 /* GestureEngine.swift */; };
 		1B21A56838FE8FD8C02B0907 /* PKCE.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DDE8CB4F434738E3DA92CE4 /* PKCE.swift */; };
 		2D36EB8D1A9988C8C2B7B781 /* MediaMetadataService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F19FAF1275C541AB173F1F7 /* MediaMetadataService.swift */; };
+		57EAB3E0EA2FA7D3A9EFF38A /* NotchRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A862BCC79D94A263060B84F3 /* NotchRootView.swift */; };
 		5BB1E43ADDFAFED421D13ACF /* MenuBarContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CE226CBE5A055D67B715329 /* MenuBarContentView.swift */; };
 		72522930F2F1674F82C61598 /* VolumeController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EBE1A010C9C568DF7EF30B9 /* VolumeController.swift */; };
+		7CE2042F64E912316794D314 /* ExpandedPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C0A326FFF2D90FCF3CA1C1C /* ExpandedPlayerView.swift */; };
 		852BCE6356651B307827CFA9 /* LiquidGlassUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C001B28DA5319FDF1493DCE6 /* LiquidGlassUI.swift */; };
+		935A65F30FA58FFC1F3F9D3D /* NotchUIState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 797E3149A2DA6244346D8F0A /* NotchUIState.swift */; };
 		A879C2CBF374A2AA1F4532C1 /* SpotifyAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 709D63BE29CA0D22B1F331FB /* SpotifyAPIClient.swift */; };
 		AA4978CC7D080FB667E9CFA7 /* NotchMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D3213245D2618045EA009B9 /* NotchMetrics.swift */; };
 		B543D6063513F9830EC5CE7A /* SpotifyAuthManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58A3D07D6AF6BC0759ABB9C7 /* SpotifyAuthManager.swift */; };
 		B68F48D70CDCD0AA188976C7 /* CompactNotchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC64A71BE0F2587FD91FC2F8 /* CompactNotchView.swift */; };
 		BD741B1B99AB90F0372BE471 /* LyricsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E371951F75508989A077CFC5 /* LyricsService.swift */; };
+		C7236C71AD7D95EED5695CFD /* NotchLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = D87D141A7BB7819335674E9B /* NotchLayout.swift */; };
 		CF607D3364BA55B9E3E6AD90 /* NotchBeatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21253425E6FA10293E2FFD4A /* NotchBeatApp.swift */; };
 		DFA3175B057F2A2348AB9A1F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C75977B9D3E98AEEFDDE820 /* AppDelegate.swift */; };
 		E7227127738431B9CA49DA60 /* NotchWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C99A7818B9692BE3A3237E75 /* NotchWindowController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0C0A326FFF2D90FCF3CA1C1C /* ExpandedPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpandedPlayerView.swift; sourceTree = "<group>"; };
 		21253425E6FA10293E2FFD4A /* NotchBeatApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchBeatApp.swift; sourceTree = "<group>"; };
 		58A3D07D6AF6BC0759ABB9C7 /* SpotifyAuthManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyAuthManager.swift; sourceTree = "<group>"; };
 		5CE226CBE5A055D67B715329 /* MenuBarContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarContentView.swift; sourceTree = "<group>"; };
 		5DDE8CB4F434738E3DA92CE4 /* PKCE.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PKCE.swift; sourceTree = "<group>"; };
 		5EBE1A010C9C568DF7EF30B9 /* VolumeController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VolumeController.swift; sourceTree = "<group>"; };
 		709D63BE29CA0D22B1F331FB /* SpotifyAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyAPIClient.swift; sourceTree = "<group>"; };
+		797E3149A2DA6244346D8F0A /* NotchUIState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchUIState.swift; sourceTree = "<group>"; };
 		7C75977B9D3E98AEEFDDE820 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7D3213245D2618045EA009B9 /* NotchMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchMetrics.swift; sourceTree = "<group>"; };
 		7F19FAF1275C541AB173F1F7 /* MediaMetadataService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaMetadataService.swift; sourceTree = "<group>"; };
 		898EE9859801623F36E78015 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		A862BCC79D94A263060B84F3 /* NotchRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchRootView.swift; sourceTree = "<group>"; };
 		C001B28DA5319FDF1493DCE6 /* LiquidGlassUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassUI.swift; sourceTree = "<group>"; };
 		C8436228A3EE4EBCB67BAE67 /* NotchBeat.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NotchBeat.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C99A7818B9692BE3A3237E75 /* NotchWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchWindowController.swift; sourceTree = "<group>"; };
 		D463E53A2075B4EFF62193C8 /* GestureEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestureEngine.swift; sourceTree = "<group>"; };
+		D87D141A7BB7819335674E9B /* NotchLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchLayout.swift; sourceTree = "<group>"; };
 		E371951F75508989A077CFC5 /* LyricsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsService.swift; sourceTree = "<group>"; };
 		EC64A71BE0F2587FD91FC2F8 /* CompactNotchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompactNotchView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -121,7 +129,11 @@
 			isa = PBXGroup;
 			children = (
 				EC64A71BE0F2587FD91FC2F8 /* CompactNotchView.swift */,
+				0C0A326FFF2D90FCF3CA1C1C /* ExpandedPlayerView.swift */,
+				D87D141A7BB7819335674E9B /* NotchLayout.swift */,
 				7D3213245D2618045EA009B9 /* NotchMetrics.swift */,
+				A862BCC79D94A263060B84F3 /* NotchRootView.swift */,
+				797E3149A2DA6244346D8F0A /* NotchUIState.swift */,
 				C99A7818B9692BE3A3237E75 /* NotchWindowController.swift */,
 			);
 			path = NotchWindowController;
@@ -197,13 +209,17 @@
 			files = (
 				DFA3175B057F2A2348AB9A1F /* AppDelegate.swift in Sources */,
 				B68F48D70CDCD0AA188976C7 /* CompactNotchView.swift in Sources */,
+				7CE2042F64E912316794D314 /* ExpandedPlayerView.swift in Sources */,
 				0732678AD96EAF7126898805 /* GestureEngine.swift in Sources */,
 				852BCE6356651B307827CFA9 /* LiquidGlassUI.swift in Sources */,
 				BD741B1B99AB90F0372BE471 /* LyricsService.swift in Sources */,
 				2D36EB8D1A9988C8C2B7B781 /* MediaMetadataService.swift in Sources */,
 				5BB1E43ADDFAFED421D13ACF /* MenuBarContentView.swift in Sources */,
 				CF607D3364BA55B9E3E6AD90 /* NotchBeatApp.swift in Sources */,
+				C7236C71AD7D95EED5695CFD /* NotchLayout.swift in Sources */,
 				AA4978CC7D080FB667E9CFA7 /* NotchMetrics.swift in Sources */,
+				57EAB3E0EA2FA7D3A9EFF38A /* NotchRootView.swift in Sources */,
+				935A65F30FA58FFC1F3F9D3D /* NotchUIState.swift in Sources */,
 				E7227127738431B9CA49DA60 /* NotchWindowController.swift in Sources */,
 				1B21A56838FE8FD8C02B0907 /* PKCE.swift in Sources */,
 				A879C2CBF374A2AA1F4532C1 /* SpotifyAPIClient.swift in Sources */,

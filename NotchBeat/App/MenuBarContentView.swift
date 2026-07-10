@@ -9,6 +9,13 @@ struct MenuBarContentView: View {
         if !auth.isConfigured {
             Text("Spotify client ID not set — see docs/SPOTIFY_SETUP.md")
         } else if auth.isConnected {
+            if !auth.canControlPlayback {
+                // Token predates the playback-control scope (Phase 3); a fresh
+                // consent adds it without disturbing anything else.
+                Button("Reconnect Spotify (enable playback controls)…") {
+                    connect()
+                }
+            }
             Button("Disconnect Spotify") {
                 auth.disconnect()
             }

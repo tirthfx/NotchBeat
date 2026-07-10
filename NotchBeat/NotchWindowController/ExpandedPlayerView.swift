@@ -1,0 +1,178 @@
+import AppKit
+import SwiftUI
+
+/// Expanded player (PRD F2): larger album art, track info, scrubber, and
+/// transport controls on a Liquid Glass sheet growing down from the notch.
+struct ExpandedPlayerView: View {
+    let nowPlaying: NowPlaying
+    let albumArt: NSImage?
+    let layout: NotchLayout
+    let namespace: Namespace.ID
+    let onPlayPause: () -> Void
+    let onPrevious: () -> Void
+    let onNext: () -> Void
+    let onSeek: (TimeInterval) -> Void
+    let onScrubActivity: () -> Void
+
+    private var artSide: CGFloat { NotchLayout.panelContentHeight - 40 }
+
+    private var panelShape: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(
+            bottomLeadingRadius: NotchLayout.panelBottomRadius,
+            bottomTrailingRadius: NotchLayout.panelBottomRadius,
+            style: .continuous
+        )
+    }
+
+    var body: some View {
+        LiquidGlassPanel(shape: panelShape) {
+            ZStack(alignment: .top) {
+                VStack(spacing: 0) {
+                    Color.clear.frame(height: layout.notchSize.height)
+                    content
+                }
+                // Opaque cap over the camera housing so the cutout reads as a
+                // deliberate design element instead of a hole in the glass.
+                UnevenRoundedRectangle(
+                    bottomLeadingRadius: 10,
+                    bottomTrailingRadius: 10,
+                    style: .continuous
+                )
+                .fill(.black)
+                .matchedGeometryEffect(id: NotchMorph.background, in: namespace)
+                .frame(width: layout.notchSize.width + 24, height: layout.notchSize.height)
+            }
+        }
+        .frame(width: layout.panelSize.width, height: layout.panelSize.height)
+    }
+
+    private var content: some View {
+        HStack(alignment: .center, spacing: 16) {
+            artwork
+            VStack(alignment: .leading, spacing: 2) {
+                Text(nowPlaying.title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.white)
+                Text(nowPlaying.artist)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.white.opacity(0.6))
+                Spacer(minLength: 8)
+                ScrubberView(
+                    nowPlaying: nowPlaying,
+                    onSeek: onSeek,
+                    onActivity: onScrubActivity
+                )
+                transport
+                    .padding(.top, 6)
+            }
+            .lineLimit(1)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 20)
+    }
+
+    private var artwork: some View {
+        Group {
+            if let albumArt {
+                Image(nsImage: albumArt)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+            } else {
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(Color(white: 0.25))
+                    .overlay {
+                        Image(systemName: "music.note")
+                            .font(.system(size: 40, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.8))
+                    }
+            }
+        }
+        .frame(width: artSide, height: artSide)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .matchedGeometryEffect(id: NotchMorph.albumArt, in: namespace)
+    }
+
+    private var transport: some View {
+        HStack(spacing: 28) {
+            transportButton("backward.fill", size: 14, action: onPrevious)
+            transportButton(nowPlaying.isPlaying ? "pause.fill" : "play.fill", size: 22, action: onPlayPause)
+                .contentTransition(.symbolEffect(.replace))
+            transportButton("forward.fill", size: 14, action: onNext)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func transportButton(
+        _ symbol: String,
+        size: CGFloat,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: size, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.9))
+                .frame(width: size + 16, height: size + 14)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Progress bar + drag-to-seek. Between polls the playhead advances by
+/// wall-clock estimate so motion looks continuous despite ~2.5s data.
+struct ScrubberView: View {
+    let nowPlaying: NowPlaying
+    let onSeek: (TimeInterval) -> Void
+    let onActivity: () -> Void
+
+    @State private var dragFraction: Double?
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.5)) { context in
+            let progress = nowPlaying.estimatedProgress(at: context.date)
+            let fraction = dragFraction
+                ?? (nowPlaying.duration > 0 ? progress / nowPlaying.duration : 0)
+
+            VStack(spacing: 4) {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(.white.opacity(0.18))
+                        Capsule()
+                            .fill(.white.opacity(0.85))
+                            .frame(width: max(4, geo.size.width * fraction))
+                    }
+                    .frame(height: 4)
+                    .frame(maxHeight: .infinity, alignment: .center)
+                    .contentShape(Rectangle())
+                    .gesture(
+                        DragGesture(minimumDistance: 0)
+                            .onChanged { value in
+                                dragFraction = min(max(value.location.x / geo.size.width, 0), 1)
+                                onActivity()
+                            }
+                            .onEnded { value in
+                                let endFraction = min(max(value.location.x / geo.size.width, 0), 1)
+                                dragFraction = nil
+                                onSeek(endFraction * nowPlaying.duration)
+                            }
+                    )
+                }
+                .frame(height: 14)
+
+                HStack {
+                    Text(Self.timestamp(dragFraction.map { $0 * nowPlaying.duration } ?? progress))
+                    Spacer()
+                    Text(Self.timestamp(nowPlaying.duration))
+                }
+                .font(.system(size: 9, weight: .medium))
+                .monospacedDigit()
+                .foregroundStyle(.white.opacity(0.45))
+            }
+        }
+    }
+
+    private static func timestamp(_ seconds: TimeInterval) -> String {
+        let total = max(0, Int(seconds.rounded()))
+        return String(format: "%d:%02d", total / 60, total % 60)
+    }
+}

@@ -2,14 +2,22 @@ import Foundation
 
 /// Snapshot of the current Spotify track, as consumed by the UI layer.
 struct NowPlaying: Equatable {
-    let trackID: String
-    let title: String
-    let artist: String
-    let albumArtURL: URL?
-    let isPlaying: Bool
-    /// Playback position at the time of the poll, in seconds.
-    let progress: TimeInterval
-    let duration: TimeInterval
+    var trackID: String
+    var title: String
+    var artist: String
+    var albumArtURL: URL?
+    var isPlaying: Bool
+    /// Playback position at `fetchedAt`, in seconds.
+    var progress: TimeInterval
+    var duration: TimeInterval
+    /// When `progress` was sampled — lets the UI advance the playhead by
+    /// wall clock between ~2.5s polls.
+    var fetchedAt: Date
+
+    func estimatedProgress(at date: Date) -> TimeInterval {
+        guard isPlaying else { return progress }
+        return min(duration, progress + date.timeIntervalSince(fetchedAt))
+    }
 }
 
 /// Thin client for the Spotify Web API endpoints NotchBeat uses.
@@ -50,8 +58,8 @@ final class SpotifyAPIClient {
         let payload = try decoder.decode(CurrentlyPlayingResponse.self, from: data)
         guard payload.currentlyPlayingType == "track", let item = payload.item else { return nil }
 
-        // Smallest art ≥ 300px serves both the compact strip and the Phase 3
-        // expanded player without fetching the 640px original.
+        // Smallest art ≥ 300px serves both the compact strip and the expanded
+        // player without fetching the 640px original.
         let art = item.album.images
             .filter { ($0.width ?? 0) >= 300 }
             .min { ($0.width ?? Int.max) < ($1.width ?? Int.max) }
@@ -64,8 +72,52 @@ final class SpotifyAPIClient {
             albumArtURL: art.flatMap { URL(string: $0.url) },
             isPlaying: payload.isPlaying,
             progress: TimeInterval(payload.progressMs ?? 0) / 1000,
-            duration: TimeInterval(item.durationMs) / 1000
+            duration: TimeInterval(item.durationMs) / 1000,
+            fetchedAt: Date()
         )
+    }
+
+    // MARK: - Playback controls (Phase 3, PRD F2)
+    // Note: PHASE_PROMPTS.md lists all four as PUT, but Spotify's API defines
+    // next/previous as POST — implemented per the API.
+
+    func play() async throws {
+        try await sendCommand("PUT", "me/player/play")
+    }
+
+    func pause() async throws {
+        try await sendCommand("PUT", "me/player/pause")
+    }
+
+    func nextTrack() async throws {
+        try await sendCommand("POST", "me/player/next")
+    }
+
+    func previousTrack() async throws {
+        try await sendCommand("POST", "me/player/previous")
+    }
+
+    func seek(to position: TimeInterval) async throws {
+        try await sendCommand(
+            "PUT",
+            "me/player/seek",
+            query: [URLQueryItem(name: "position_ms", value: String(Int(position * 1000)))]
+        )
+    }
+
+    private func sendCommand(_ method: String, _ path: String, query: [URLQueryItem] = []) async throws {
+        let token = try await auth.validAccessToken()
+        var components = URLComponents(string: "https://api.spotify.com/v1/\(path)")!
+        if !query.isEmpty { components.queryItems = query }
+
+        var request = URLRequest(url: components.url!)
+        request.httpMethod = method
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue("0", forHTTPHeaderField: "Content-Length")
+
+        let (_, response) = try await URLSession.shared.data(for: request)
+        guard let http = response as? HTTPURLResponse else { throw APIError.unexpectedResponse }
+        guard (200...204).contains(http.statusCode) else { throw APIError.http(http.statusCode) }
     }
 }
 

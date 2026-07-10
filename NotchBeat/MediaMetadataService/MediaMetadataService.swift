@@ -4,15 +4,18 @@ import Foundation
 
 /// Abstraction boundary for the now-playing metadata source (ARCHITECTURE.md
 /// §3). v1 polls the Spotify Web API every ~2.5s; the UI only observes
-/// `state`/`albumArt`, so the source can be swapped later without touching views.
+/// `state`/`albumArt` and calls the transport methods, so the source can be
+/// swapped later without touching views.
 @MainActor
 final class MediaMetadataService: ObservableObject {
     enum State: Equatable {
-        /// Nothing playing, paused, or not connected — the notch stays empty.
-        /// (Phase 2 acceptance folds "paused" into idle; revisit with the
-        /// Phase 3 animation work.)
+        /// No current track (nothing playing, or not connected).
         case idle
-        case playing(NowPlaying)
+        /// Spotify has a current track — `nowPlaying.isPlaying` distinguishes
+        /// playing from paused. The compact strip only shows while playing
+        /// (Phase 2 acceptance); the expanded player shows for both, so
+        /// pause → resume works without the panel vanishing mid-interaction.
+        case active(NowPlaying)
     }
 
     @Published private(set) var state: State = .idle
@@ -21,6 +24,7 @@ final class MediaMetadataService: ObservableObject {
     private let auth: SpotifyAuthManager
     private let client: SpotifyAPIClient
     private var pollTask: Task<Void, Never>?
+    private var suppressLoopPolls = false
     private let artCache = NSCache<NSURL, NSImage>()
     private var displayedArtURL: URL?
 
@@ -44,15 +48,72 @@ final class MediaMetadataService: ObservableObject {
         }
     }
 
-    private func pollOnce() async {
+    // MARK: - Transport controls (Phase 3)
+    // Each applies an optimistic local update for a snappy UI, then re-polls
+    // shortly after — Spotify's reported state lags its commands briefly, so
+    // the regular poll loop is suppressed meanwhile to avoid flicker.
+
+    func togglePlayPause() async {
+        guard case .active(var nowPlaying) = state else { return }
+        let wasPlaying = nowPlaying.isPlaying
+        nowPlaying.progress = nowPlaying.estimatedProgress(at: .now)
+        nowPlaying.fetchedAt = .now
+        nowPlaying.isPlaying = !wasPlaying
+        state = .active(nowPlaying)
+
+        await runCommand {
+            if wasPlaying {
+                try await self.client.pause()
+            } else {
+                try await self.client.play()
+            }
+        }
+    }
+
+    func skipToNext() async {
+        await runCommand { try await self.client.nextTrack() }
+    }
+
+    func skipToPrevious() async {
+        await runCommand { try await self.client.previousTrack() }
+    }
+
+    func seek(to position: TimeInterval) async {
+        if case .active(var nowPlaying) = state {
+            nowPlaying.progress = position
+            nowPlaying.fetchedAt = .now
+            state = .active(nowPlaying)
+        }
+        await runCommand { try await self.client.seek(to: position) }
+    }
+
+    private func runCommand(_ command: () async throws -> Void) async {
+        suppressLoopPolls = true
+        defer { suppressLoopPolls = false }
+        do {
+            try await command()
+        } catch {
+            // 403 here usually means the stored token predates the
+            // user-modify-playback-state scope (reconnect via the menu) or a
+            // non-Premium account; 404 means no active Spotify device.
+            NSLog("NotchBeat: playback command failed: \(error)")
+        }
+        try? await Task.sleep(for: .milliseconds(600))
+        await pollOnce(force: true)
+    }
+
+    // MARK: - Polling
+
+    private func pollOnce(force: Bool = false) async {
+        guard force || !suppressLoopPolls else { return }
         guard auth.isConnected else {
             state = .idle
             return
         }
         do {
             let nowPlaying = try await client.currentlyPlaying()
-            if let nowPlaying, nowPlaying.isPlaying {
-                state = .playing(nowPlaying)
+            if let nowPlaying {
+                state = .active(nowPlaying)
                 await loadArtIfNeeded(nowPlaying.albumArtURL)
             } else {
                 state = .idle
