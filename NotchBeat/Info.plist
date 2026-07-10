@@ -11,7 +11,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>$(PRODUCT_NAME)</string>
+	<string>NotchBeat</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -32,8 +32,8 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string></string>
+	<string>Copyright © 2026 Tirth. All rights reserved.</string>
 	<key>SpotifyClientID</key>
-	<string>YOUR_SPOTIFY_CLIENT_ID</string>
+	<string>668c150ecc9e40ec897de0d3206caacb</string>
 </dict>
 </plist>
