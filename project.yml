@@ -4,6 +4,9 @@ options:
   deploymentTarget:
     macOS: "14.0"
   createIntermediateGroups: true
+  # Stamps LastUpgradeCheck = 2660 (Xcode 26.6) so the "Update to recommended
+  # settings" banner stays quiet across `xcodegen generate`.
+  xcodeVersion: "2660"
 targets:
   NotchBeat:
     type: application
@@ -15,7 +18,16 @@ targets:
       properties:
         # Background agent: no Dock icon, no app switcher entry (PRD §5, ARCHITECTURE §1)
         LSUIElement: true
-        NSHumanReadableCopyright: ""
+        CFBundleName: NotchBeat
+        NSHumanReadableCopyright: "Copyright © 2026 Tirth. All rights reserved."
+        # Spotify OAuth (PKCE — the client ID is public, not a secret).
+        # Replace with your app's client ID, then run `xcodegen generate`.
+        # See docs/SPOTIFY_SETUP.md.
+        SpotifyClientID: "668c150ecc9e40ec897de0d3206caacb"
+        CFBundleURLTypes:
+          - CFBundleURLName: com.notchbeat.auth
+            CFBundleURLSchemes:
+              - notchbeat
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.notchbeat.NotchBeat
@@ -26,6 +38,11 @@ targets:
         # Ad-hoc "Sign to Run Locally" so the project builds without a team selected;
         # switch to a Developer ID identity for distribution (ARCHITECTURE §2).
         CODE_SIGN_IDENTITY: "-"
+        # Xcode 26.6 recommended settings (the yellow-badge "update settings"
+        # items) — kept here so they persist when the project is regenerated.
+        DEAD_CODE_STRIPPING: YES
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+        STRING_CATALOG_GENERATE_SYMBOLS: YES
     scheme:
       testTargets: []
       gatherCoverageData: false

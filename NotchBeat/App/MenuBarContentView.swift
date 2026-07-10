@@ -1,0 +1,52 @@
+import AppKit
+import AuthenticationServices
+import SwiftUI
+
+struct MenuBarContentView: View {
+    @ObservedObject var auth: SpotifyAuthManager
+
+    var body: some View {
+        if !auth.isConfigured {
+            Text("Spotify client ID not set — see docs/SPOTIFY_SETUP.md")
+        } else if auth.isConnected {
+            if !auth.canControlPlayback {
+                // Token predates the playback-control scope (Phase 3); a fresh
+                // consent adds it without disturbing anything else.
+                Button("Reconnect Spotify (enable playback controls)…") {
+                    connect()
+                }
+            }
+            Button("Disconnect Spotify") {
+                auth.disconnect()
+            }
+        } else {
+            Button("Connect Spotify…") {
+                connect()
+            }
+        }
+        Divider()
+        Button("Quit NotchBeat") {
+            NSApplication.shared.terminate(nil)
+        }
+        .keyboardShortcut("q")
+    }
+
+    private func connect() {
+        Task {
+            do {
+                try await auth.connect()
+            } catch {
+                // The user closing the sign-in sheet isn't an error worth an alert.
+                if let sessionError = error as? ASWebAuthenticationSessionError,
+                   sessionError.code == .canceledLogin {
+                    return
+                }
+                NSApp.activate(ignoringOtherApps: true)
+                let alert = NSAlert()
+                alert.messageText = "Couldn't connect Spotify"
+                alert.informativeText = error.localizedDescription
+                alert.runModal()
+            }
+        }
+    }
+}

@@ -1,10 +1,35 @@
 import SwiftUI
 
-/// Thin wrapper around the glass background material so the implementation
-/// can be swapped without rippling through the UI: real `.glassEffect()` when
-/// building against the macOS 26 SDK, `.ultraThinMaterial` + a subtle specular
-/// gradient as the fallback. See ARCHITECTURE.md §3.
-enum LiquidGlassUI {
-    // TODO: Phase 3 — glass background wrapper view used by the expanded
-    // player and the lyrics panel.
+/// Thin wrapper around the glass background material (ARCHITECTURE.md §3):
+/// real Liquid Glass (`.glassEffect()`) when running on macOS 26+, an
+/// `.ultraThinMaterial` + specular-gradient approximation otherwise. Keeping
+/// the choice here means swapping implementations never ripples into the UI.
+struct LiquidGlassPanel<PanelShape: InsettableShape, Content: View>: View {
+    let shape: PanelShape
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        if #available(macOS 26.0, *) {
+            content()
+                .glassEffect(.regular.tint(.black.opacity(0.35)), in: shape)
+        } else {
+            content()
+                .background {
+                    ZStack {
+                        shape.fill(.ultraThinMaterial)
+                        shape.fill(.black.opacity(0.3))
+                        // Soft specular sheen standing in for real glass.
+                        shape.fill(
+                            LinearGradient(
+                                colors: [.white.opacity(0.16), .white.opacity(0.03), .clear],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                        shape.strokeBorder(.white.opacity(0.12), lineWidth: 0.5)
+                    }
+                }
+                .clipShape(shape)
+        }
+    }
 }
