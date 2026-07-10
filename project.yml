@@ -16,6 +16,14 @@ targets:
         # Background agent: no Dock icon, no app switcher entry (PRD §5, ARCHITECTURE §1)
         LSUIElement: true
         NSHumanReadableCopyright: ""
+        # Spotify OAuth (PKCE — the client ID is public, not a secret).
+        # Replace with your app's client ID, then run `xcodegen generate`.
+        # See docs/SPOTIFY_SETUP.md.
+        SpotifyClientID: "YOUR_SPOTIFY_CLIENT_ID"
+        CFBundleURLTypes:
+          - CFBundleURLName: com.notchbeat.auth
+            CFBundleURLSchemes:
+              - notchbeat
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.notchbeat.NotchBeat

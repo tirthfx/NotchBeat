@@ -13,8 +13,13 @@ final class NotchWindowController {
         static let rightWingWidth: CGFloat = 124
     }
 
+    private let metadata: MediaMetadataService
     private var window: NSWindow?
     private var screenObserver: NSObjectProtocol?
+
+    init(metadata: MediaMetadataService) {
+        self.metadata = metadata
+    }
 
     func show() {
         rebuildWindow()
@@ -64,6 +69,7 @@ final class NotchWindowController {
 
         window.contentView = NSHostingView(
             rootView: CompactNotchView(
+                metadata: metadata,
                 leftWingWidth: Layout.leftWingWidth,
                 notchWidth: notch.width,
                 rightWingWidth: Layout.rightWingWidth,
