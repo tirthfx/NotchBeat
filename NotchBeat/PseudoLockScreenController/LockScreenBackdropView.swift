@@ -219,7 +219,7 @@ private struct GlassClockView: View {
                 // AM/PM omission zero-pads the hour.
                 glassNumerals(
                     Text(verbatim: Self.timeFormatter.string(from: context.date)),
-                    size: compact ? 78 : 132
+                    size: compact ? 96 : 132
                 )
             }
         }
