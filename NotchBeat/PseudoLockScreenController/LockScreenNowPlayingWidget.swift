@@ -8,7 +8,6 @@ import SwiftUI
 struct LockScreenNowPlayingWidget: View {
     let nowPlaying: NowPlaying
     let albumArt: NSImage?
-    let namespace: Namespace.ID
     let onExpand: () -> Void
     let onPlayPause: () -> Void
     let onPrevious: () -> Void
@@ -33,7 +32,6 @@ struct LockScreenNowPlayingWidget: View {
                 artwork
                     .frame(width: 44, height: 44)
                     .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-                    .matchedGeometryEffect(id: LockScreenMorph.art, in: namespace)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(nowPlaying.title)
                         .font(.system(size: 13, weight: .semibold))
