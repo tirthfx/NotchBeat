@@ -5,8 +5,11 @@ enum LiquidGlassStyle {
     /// Dark-tinted glass — legible container for dense UI (notch panels).
     case dark
     /// Untinted, fully transparent glass — the backdrop reads straight
-    /// through (lock-screen now-playing card).
+    /// through (lock-screen idle chip).
     case clear
+    /// The system's standard full-intensity glass: real blur/vibrancy so the
+    /// backdrop refracts through (lock-screen expanded pill).
+    case regular
 }
 
 /// Thin wrapper around the glass background material (ARCHITECTURE.md §3):
@@ -21,15 +24,13 @@ struct LiquidGlassPanel<PanelShape: InsettableShape, Content: View>: View {
     var body: some View {
         if #available(macOS 26.0, *) {
             content()
-                .glassEffect(
-                    style == .clear ? .clear : .regular.tint(.black.opacity(0.35)),
-                    in: shape
-                )
+                .glassEffect(glass, in: shape)
         } else {
             content()
                 .background {
                     ZStack {
-                        shape.fill(.ultraThinMaterial)
+                        shape.fill(style == .regular ? AnyShapeStyle(.regularMaterial)
+                                                     : AnyShapeStyle(.ultraThinMaterial))
                         if style == .dark {
                             shape.fill(.black.opacity(0.3))
                         }
@@ -45,6 +46,15 @@ struct LiquidGlassPanel<PanelShape: InsettableShape, Content: View>: View {
                     }
                 }
                 .clipShape(shape)
+        }
+    }
+
+    @available(macOS 26.0, *)
+    private var glass: Glass {
+        switch style {
+        case .dark: .regular.tint(.black.opacity(0.35))
+        case .clear: .clear
+        case .regular: .regular
         }
     }
 }
