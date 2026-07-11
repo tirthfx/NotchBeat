@@ -1,37 +1,54 @@
 import SwiftUI
 
-/// Every size, radius, gap, and spring parameter for the pseudo-lock-screen
-/// (Phase 5 visual spec) in one place — no magic numbers in view code.
+/// Every size, ratio, and spring parameter for the pseudo-lock-screen in one
+/// place — no magic numbers in view code.
 ///
-/// Provenance: "measured" values come from direct measurement of a real macOS
-/// lock-screen screenshot (expanded state, high confidence); "estimated"
-/// values come from an angled reference photo of the compact state and are
-/// expected to need visual tuning on a real device. Nudge them here.
+/// Source: notchbeat-lockscreen-fix-prompt.md (pixel-analyzed reference
+/// screenshots). Ratios are fractions of screen height (H) or width (W) so
+/// the layout scales to any display. The idle chip's numbers are directional
+/// ("small corner chip" — ref-4 is an off-angle photo), tune on-device.
 enum LockScreenLayout {
-    // MARK: Clock — fixed font size in BOTH states; only its Y-position
-    // shifts on expand (spec: 10–15pt translateY, no resize).
-    static let clockFontSize: CGFloat = 96            // measured (~70pt cap height)
+    // MARK: Clock
+    /// Top padding of the clock block, as a fraction of H.
+    static let clockTopRatio: CGFloat = 0.055
     static let clockDateFontSize: CGFloat = 17
-    static let clockShiftOnExpand: CGFloat = 12       // spec: 10–15pt
-    /// Gap from the clock's bottom edge to the album art's top edge.
-    static let clockToArtGapCompact: CGFloat = 72     // estimated
-    static let clockToArtGapExpanded: CGFloat = 157   // measured
+    /// Idle "Large Clock" (ref-4): digit block ≈ 23.5% of H — ~2.35× the card
+    /// clock. The time is rendered at this size and scaled DOWN for the card
+    /// state (downscaling keeps it crisp; upscaling would blur).
+    static let timeFontIdleRatio: CGFloat = 0.235
+    /// Card state (ref-1): digit block ≈ 9.8% of H.
+    static let timeFontCardRatio: CGFloat = 0.098
 
-    // MARK: Album art.
-    static let artSizeCompact: CGFloat = 215          // estimated
-    static let artSizeExpanded: CGFloat = 480         // measured
-    static let artCornerRadiusCompact: CGFloat = 16   // estimated
-    static let artCornerRadiusExpanded: CGFloat = 30  // measured
+    // MARK: Album art — card state (ref-1)
+    /// Perfect square, horizontally centered; top edge 33% down, side 43.3% of H.
+    static let artTopRatio: CGFloat = 0.33
+    static let artSideRatio: CGFloat = 0.433
+    static let artCornerRadius: CGFloat = 12
 
-    // MARK: Now-playing pill.
-    static let artToPillGapCompact: CGFloat = 16      // estimated
-    static let artToPillGapExpanded: CGFloat = 61     // measured
-    static let pillSizeCompact = CGSize(width: 160, height: 85)    // estimated
-    static let pillSizeExpanded = CGSize(width: 360, height: 190)  // measured
-    static let pillCornerRadiusCompact: CGFloat = 10  // estimated
-    static let pillCornerRadiusExpanded: CGFloat = 24 // measured
+    // MARK: Now-playing pill — card state (ref-1)
+    /// 21.3% of W × 16.9% of H, starting 5.4% of H below the art's bottom
+    /// edge (bottom then lands ~1.5% above the screen bottom, per spec).
+    static let pillWidthRatio: CGFloat = 0.213
+    static let pillHeightRatio: CGFloat = 0.169
+    static let artToPillGapRatio: CGFloat = 0.054
+    static let pillCornerRadius: CGFloat = 24
 
-    /// The single coordinated expand/collapse spring (spec: response ≈0.45,
-    /// dampingFraction ≈0.75). Every animating property rides this one curve.
+    // MARK: Idle corner chip (ref-4, directional)
+    /// Small horizontal chip in the bottom-left: album thumbnail + track text,
+    /// no scrubber or transport at this size.
+    static let chipSize = CGSize(width: 300, height: 64)
+    static let chipCornerRadius: CGFloat = 16
+    /// Margin from the screen's left and bottom edges.
+    static let chipMargin: CGFloat = 28
+    static let chipThumbSize: CGFloat = 44
+    static let chipThumbCornerRadius: CGFloat = 8
+    /// Chip's inner leading padding (the thumbnail sits in this slot).
+    static let chipContentInset: CGFloat = 10
+
+    // MARK: Lyrics state (L3) keeps a fixed card-style pill under its art.
+    static let lyricsPillSize = CGSize(width: 360, height: 190)
+
+    /// The single coordinated expand/collapse spring (response ≈0.45,
+    /// dampingFraction ≈0.75) — every animating property rides this curve.
     static let spring = Animation.spring(response: 0.45, dampingFraction: 0.75)
 }
