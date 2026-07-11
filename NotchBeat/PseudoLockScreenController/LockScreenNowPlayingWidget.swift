@@ -8,7 +8,6 @@ import SwiftUI
 struct LockScreenNowPlayingWidget: View {
     let nowPlaying: NowPlaying
     let albumArt: NSImage?
-    let accent: Color
     let namespace: Namespace.ID
     let onExpand: () -> Void
     let onPlayPause: () -> Void
@@ -17,18 +16,18 @@ struct LockScreenNowPlayingWidget: View {
     let onSeek: (TimeInterval) -> Void
 
     var body: some View {
-        VStack(spacing: 14) {
-            HStack(spacing: 12) {
+        VStack(spacing: 10) {
+            HStack(spacing: 10) {
                 artwork
-                    .frame(width: 56, height: 56)
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .frame(width: 44, height: 44)
+                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                     .matchedGeometryEffect(id: LockScreenMorph.art, in: namespace)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 1) {
                     Text(nowPlaying.title)
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(.white)
                     Text(nowPlaying.artist)
-                        .font(.system(size: 13))
+                        .font(.system(size: 11))
                         .foregroundStyle(.white.opacity(0.65))
                 }
                 .lineLimit(1)
@@ -46,24 +45,25 @@ struct LockScreenNowPlayingWidget: View {
                 onPrevious: onPrevious,
                 onPlayPause: onPlayPause,
                 onNext: onNext,
-                primarySize: 26
+                primarySize: 20,
+                spacing: 30
             )
         }
-        .padding(18)
-        .frame(width: 340)
+        .padding(14)
+        .frame(width: 300)
         .background {
-            let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+            let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
             // Frosted glass + a dark tint so white text stays legible over any
-            // wallpaper (bright or dark).
+            // wallpaper (bright or dark). No accent rim here — the reference
+            // widget is a plain dark card with only a hairline edge.
             ZStack {
                 shape.fill(.ultraThinMaterial)
                 shape.fill(.black.opacity(0.28))
-                // Faint accent rim picked from the album art.
-                shape.strokeBorder(accent.opacity(0.45), lineWidth: 1)
+                shape.strokeBorder(.white.opacity(0.12), lineWidth: 1)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .shadow(color: .black.opacity(0.35), radius: 24, y: 8)
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .shadow(color: .black.opacity(0.3), radius: 20, y: 6)
     }
 
     @ViewBuilder
@@ -73,11 +73,11 @@ struct LockScreenNowPlayingWidget: View {
                 .resizable()
                 .aspectRatio(contentMode: .fill)
         } else {
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
                 .fill(Color(white: 0.25))
                 .overlay {
                     Image(systemName: "music.note")
-                        .font(.system(size: 24, weight: .medium))
+                        .font(.system(size: 20, weight: .medium))
                         .foregroundStyle(.white.opacity(0.8))
                 }
         }

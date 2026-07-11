@@ -12,14 +12,16 @@ import SwiftUI
 @MainActor
 final class PseudoLockScreenController {
     private let metadata: MediaMetadataService
+    private let wallpaper: LockScreenWallpaper
     private let lyrics = LyricsService()
     private let ui = LockScreenUIState()
     private var window: LockScreenWindow?
     private var hotKey: GlobalHotKey?
     private(set) var isVisible = false
 
-    init(metadata: MediaMetadataService) {
+    init(metadata: MediaMetadataService, wallpaper: LockScreenWallpaper) {
         self.metadata = metadata
+        self.wallpaper = wallpaper
     }
 
     /// Registers the global ⌃⌘L toggle. Call once at launch.
@@ -55,8 +57,10 @@ final class PseudoLockScreenController {
         window.isReleasedWhenClosed = false
         window.onDismiss = { [weak self] in self?.handleEscape() }
 
+        // Pick up any wallpaper change (custom or desktop) each time it opens.
+        wallpaper.reload()
         let hostingView = LockScreenHostingView(
-            rootView: LockScreenBackdropView(metadata: metadata, lyrics: lyrics, ui: ui)
+            rootView: LockScreenBackdropView(metadata: metadata, lyrics: lyrics, wallpaper: wallpaper, ui: ui)
         )
         hostingView.onSwipe = { [weak self] direction in
             self?.handleSwipe(direction)

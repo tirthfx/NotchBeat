@@ -14,9 +14,10 @@ struct TransportButtons: View {
     let onPlayPause: () -> Void
     let onNext: () -> Void
     var primarySize: CGFloat = 26
+    var spacing: CGFloat = 40
 
     var body: some View {
-        HStack(spacing: 40) {
+        HStack(spacing: spacing) {
             button("backward.fill", primarySize * 0.7, onPrevious)
             button(isPlaying ? "pause.fill" : "play.fill", primarySize, onPlayPause)
                 .contentTransition(.symbolEffect(.replace))

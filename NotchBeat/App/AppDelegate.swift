@@ -4,9 +4,12 @@ import AppKit
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let authManager = SpotifyAuthManager()
     let gestureEngine = GestureEngine()
+    let lockScreenWallpaper = LockScreenWallpaper()
     private(set) lazy var metadataService = MediaMetadataService(auth: authManager)
     private lazy var notchWindowController = NotchWindowController(metadata: metadataService)
-    private lazy var lockScreenController = PseudoLockScreenController(metadata: metadataService)
+    private lazy var lockScreenController = PseudoLockScreenController(
+        metadata: metadataService, wallpaper: lockScreenWallpaper
+    )
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         notchWindowController.show()
@@ -17,5 +20,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func toggleLockScreen() {
         lockScreenController.toggle()
+    }
+
+    func chooseLockScreenWallpaper() {
+        lockScreenWallpaper.choose()
+    }
+
+    func resetLockScreenWallpaper() {
+        lockScreenWallpaper.resetToDesktop()
     }
 }
