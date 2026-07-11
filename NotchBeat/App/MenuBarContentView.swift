@@ -5,7 +5,10 @@ import SwiftUI
 struct MenuBarContentView: View {
     @ObservedObject var auth: SpotifyAuthManager
     @ObservedObject var gestureEngine: GestureEngine
+    @ObservedObject var wallpaper: LockScreenWallpaper
     let onToggleLockScreen: () -> Void
+    let onChooseWallpaper: () -> Void
+    let onResetWallpaper: () -> Void
 
     var body: some View {
         if !auth.isConfigured {
@@ -29,6 +32,14 @@ struct MenuBarContentView: View {
         Divider()
         Button("Toggle Lock Screen  (⌃⌘L)") {
             onToggleLockScreen()
+        }
+        Button("Set Lock Screen Wallpaper…") {
+            onChooseWallpaper()
+        }
+        if wallpaper.isCustom {
+            Button("Use Desktop Wallpaper") {
+                onResetWallpaper()
+            }
         }
         // Opt-in: enabling prompts for Input Monitoring the first time, since
         // the left-edge volume slide reads raw trackpad data (PRD F4).

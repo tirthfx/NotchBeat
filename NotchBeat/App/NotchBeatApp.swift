@@ -10,7 +10,10 @@ struct NotchBeatApp: App {
             MenuBarContentView(
                 auth: appDelegate.authManager,
                 gestureEngine: appDelegate.gestureEngine,
-                onToggleLockScreen: { appDelegate.toggleLockScreen() }
+                wallpaper: appDelegate.lockScreenWallpaper,
+                onToggleLockScreen: { appDelegate.toggleLockScreen() },
+                onChooseWallpaper: { appDelegate.chooseLockScreenWallpaper() },
+                onResetWallpaper: { appDelegate.resetLockScreenWallpaper() }
             )
         }
     }
