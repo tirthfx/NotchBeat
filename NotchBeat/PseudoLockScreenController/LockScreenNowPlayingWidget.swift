@@ -66,7 +66,7 @@ struct LockScreenNowPlayingCluster: View {
                 height: screen.height * LockScreenLayout.pillHeightRatio
             )
         }
-        return LockScreenLayout.chipSize
+        return chipSize
     }
 
     private var containerCenter: CGPoint {
@@ -76,7 +76,7 @@ struct LockScreenNowPlayingCluster: View {
             return CGPoint(x: screen.width / 2, y: top + containerSize.height / 2)
         }
         return CGPoint(
-            x: LockScreenLayout.chipLeftMargin + LockScreenLayout.chipSize.width / 2,
+            x: LockScreenLayout.chipLeftMargin + chipSize.width / 2,
             y: chipCenterY
         )
     }
@@ -172,12 +172,12 @@ struct LockScreenNowPlayingCluster: View {
                     .frame(width: LockScreenLayout.chipThumbSize,
                            height: LockScreenLayout.chipThumbSize)
 
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(nowPlaying.title)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(.white)
                     Text(nowPlaying.artist)
-                        .font(.system(size: 11))
+                        .font(.system(size: 12))
                         .foregroundStyle(.white.opacity(0.65))
                 }
                 .lineLimit(1)
