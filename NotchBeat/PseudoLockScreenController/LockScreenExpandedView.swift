@@ -21,7 +21,7 @@ struct LockScreenExpandedView: View {
         // a whisper of the album accent).
         VStack(spacing: 18) {
             artwork
-                .frame(width: 360, height: 360)
+                .frame(width: 480, height: 480)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .matchedGeometryEffect(id: LockScreenMorph.art, in: namespace)
                 .shadow(color: .black.opacity(0.45), radius: 28, y: 14)
@@ -29,7 +29,7 @@ struct LockScreenExpandedView: View {
 
             LockScreenControlPill(
                 nowPlaying: nowPlaying,
-                width: 260,
+                width: 300,
                 onPlayPause: onPlayPause,
                 onPrevious: onPrevious,
                 onNext: onNext,

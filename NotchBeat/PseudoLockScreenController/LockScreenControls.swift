@@ -51,39 +51,38 @@ struct LockScreenControlPill: View {
     let onSeek: (TimeInterval) -> Void
 
     var body: some View {
-        VStack(spacing: 8) {
-            VStack(spacing: 2) {
-                Text(nowPlaying.title)
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(.white)
-                Text(nowPlaying.artist)
-                    .font(.system(size: 11))
-                    .foregroundStyle(.white.opacity(0.65))
-            }
-            .lineLimit(1)
+        // 100% transparent Liquid Glass, same treatment as the compact widget:
+        // no dark tint, soft text shadows keep the white content legible.
+        LiquidGlassPanel(
+            shape: RoundedRectangle(cornerRadius: 16, style: .continuous),
+            style: .clear
+        ) {
+            VStack(spacing: 8) {
+                VStack(spacing: 2) {
+                    Text(nowPlaying.title)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(.white)
+                    Text(nowPlaying.artist)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.white.opacity(0.65))
+                }
+                .lineLimit(1)
 
-            ScrubberView(nowPlaying: nowPlaying, onSeek: onSeek, onActivity: {})
+                ScrubberView(nowPlaying: nowPlaying, onSeek: onSeek, onActivity: {})
 
-            TransportButtons(
-                isPlaying: nowPlaying.isPlaying,
-                onPrevious: onPrevious,
-                onPlayPause: onPlayPause,
-                onNext: onNext,
-                primarySize: 22,
-                spacing: 32
-            )
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .frame(width: width)
-        .background {
-            let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
-            ZStack {
-                shape.fill(.ultraThinMaterial)
-                shape.fill(.black.opacity(0.28))
-                shape.strokeBorder(.white.opacity(0.12), lineWidth: 1)
+                TransportButtons(
+                    isPlaying: nowPlaying.isPlaying,
+                    onPrevious: onPrevious,
+                    onPlayPause: onPlayPause,
+                    onNext: onNext,
+                    primarySize: 22,
+                    spacing: 32
+                )
             }
+            .shadow(color: .black.opacity(0.3), radius: 4, y: 1)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .frame(width: width)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
