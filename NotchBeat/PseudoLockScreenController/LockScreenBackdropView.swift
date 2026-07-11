@@ -14,8 +14,8 @@ struct LockScreenBackdropView: View {
     @Namespace private var morph
 
     private var isExpanded: Bool { ui.presentation != .widget }
-    /// Frost the wallpaper once expanded instead of blacking it out.
-    private var backdropBlur: CGFloat { isExpanded ? 60 : 0 }
+    /// Frost the wallpaper once expanded; at idle, the user-adjustable blur.
+    private var backdropBlur: CGFloat { isExpanded ? 60 : CGFloat(wallpaper.idleBlur) }
     /// A light tint only — just enough to keep white text legible over the blur.
     private var backdropTint: Double { isExpanded ? 0.34 : 0 }
 
@@ -27,7 +27,7 @@ struct LockScreenBackdropView: View {
 
                 content(in: geo)
             }
-            .animation(.easeInOut(duration: 0.45), value: isExpanded)
+            .animation(LockScreenUIState.spring, value: isExpanded)
             // Flips only on idle↔active, not on every poll, so the surface fades
             // in/out cleanly without re-animating as playback progresses.
             .animation(.easeInOut(duration: 0.3), value: metadata.state == .idle)
@@ -47,6 +47,11 @@ struct LockScreenBackdropView: View {
                 if case .active(let nowPlaying) = metadata.state {
                     widget(nowPlaying, in: geo)
                 }
+
+                // Wallpaper-blur adjuster, tucked in the top-left corner.
+                BlurAdjustControl(wallpaper: wallpaper)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .padding(20)
 
                 // Cosmetic nod to the real lock screen (reference image); Esc
                 // or ⌃⌘L actually dismiss.
@@ -71,6 +76,10 @@ struct LockScreenBackdropView: View {
                     Spacer(minLength: 0)
                     if case .active(let nowPlaying) = metadata.state {
                         expandedContent(nowPlaying)
+                            // The whole cluster springs up from the widget's
+                            // scale, so the album cover visibly grows on click
+                            // (and shrinks back on collapse).
+                            .transition(.scale(scale: 0.3).combined(with: .opacity))
                     }
                     Spacer(minLength: 0)
                 }
@@ -83,7 +92,6 @@ struct LockScreenBackdropView: View {
         LockScreenNowPlayingWidget(
             nowPlaying: nowPlaying,
             albumArt: metadata.albumArt,
-            namespace: morph,
             onExpand: { ui.expand() },
             onPlayPause: { Task { await metadata.togglePlayPause() } },
             onPrevious: { Task { await metadata.skipToPrevious() } },
@@ -91,7 +99,12 @@ struct LockScreenBackdropView: View {
             onSeek: { position in Task { await metadata.seek(to: position) } }
         )
         .position(x: geo.size.width / 2, y: geo.size.height * 0.60)
-        .transition(.opacity)
+        // On expand the card swells and fades as the big cover takes over;
+        // returning, it fades back in plainly.
+        .transition(.asymmetric(
+            insertion: .opacity,
+            removal: .scale(scale: 1.35).combined(with: .opacity)
+        ))
     }
 
     @ViewBuilder
@@ -157,6 +170,41 @@ private struct WallpaperView: View {
     }
 }
 
+/// A small glass pill in the top-left corner: a droplet button that reveals a
+/// slider adjusting the idle wallpaper blur (persisted via LockScreenWallpaper).
+private struct BlurAdjustControl: View {
+    @ObservedObject var wallpaper: LockScreenWallpaper
+    @State private var showsSlider = false
+
+    var body: some View {
+        LiquidGlassPanel(shape: Capsule(), style: .clear) {
+            HStack(spacing: 10) {
+                Button {
+                    withAnimation(.smooth(duration: 0.25)) { showsSlider.toggle() }
+                } label: {
+                    Image(systemName: "drop.halffull")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.9))
+                        .shadow(color: .black.opacity(0.35), radius: 3, y: 1)
+                        .frame(width: 24, height: 24)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
+                if showsSlider {
+                    Slider(value: $wallpaper.idleBlur, in: 0...60)
+                        .controlSize(.small)
+                        .tint(.white)
+                        .frame(width: 140)
+                        .transition(.opacity)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+        }
+    }
+}
+
 /// Liquid-glass clock (reference image 2): translucent frosted numerals over the
 /// blurred wallpaper with a soft light bloom. `compact` shrinks it for the
 /// expanded/lyrics states, where it sits small at the top.
@@ -167,7 +215,7 @@ private struct GlassClockView: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             VStack(spacing: 0) {
                 Text(context.date, format: .dateTime.weekday(.abbreviated).month(.abbreviated).day())
-                    .font(.system(size: compact ? 17 : 24, weight: .semibold, design: .rounded))
+                    .font(.system(size: compact ? 17 : 24, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.9))
                     .shadow(color: .black.opacity(0.3), radius: 6, y: 1)
 
@@ -182,11 +230,11 @@ private struct GlassClockView: View {
     /// Frosted-glass numerals: material-filled glyphs (so the blurred wallpaper
     /// shows through) brightened by a translucent white overlay, with a soft
     /// white bloom and a dark shadow for legibility on light wallpapers.
-    /// Bold (not heavy) rounded — the lock-screen reference glyphs are thick
-    /// but not bubbly — and thinner material so they read as clearer glass.
+    /// SF Pro Display Bold (the default system design at display sizes), with
+    /// thin material so the numerals read as clear glass.
     private func glassNumerals(_ text: Text, size: CGFloat) -> some View {
         let styled = text
-            .font(.system(size: size, weight: .bold, design: .rounded))
+            .font(.system(size: size, weight: .bold))
             .monospacedDigit()
         return styled
             .foregroundStyle(.thinMaterial)
