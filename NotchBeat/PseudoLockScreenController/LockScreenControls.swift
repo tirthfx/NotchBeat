@@ -37,68 +37,49 @@ struct TransportButtons: View {
     }
 }
 
-/// The glass now-playing pill (title/artist, scrubber, transport) shown below
-/// the album art on the lock screen. `isCompact` renders the condensed L1
-/// variant — same content, tighter padding and smaller type — and the frame /
-/// corner radius interpolate between the two via LockScreenLayout constants,
-/// so the pill morphs in lockstep with the album art during expand/collapse.
+/// The card-style glass pill (title/artist, scrubber, transport) shown under
+/// the album art in the lyrics state (L3). The chip ↔ card morph has its own
+/// container inside LockScreenNowPlayingCluster.
 struct LockScreenControlPill: View {
     let nowPlaying: NowPlaying
-    var isCompact = false
-    /// Tap on the title/artist block (used to toggle expand/collapse).
-    var onTapInfo: (() -> Void)? = nil
     let onPlayPause: () -> Void
     let onPrevious: () -> Void
     let onNext: () -> Void
     let onSeek: (TimeInterval) -> Void
 
-    private var size: CGSize {
-        isCompact ? LockScreenLayout.pillSizeCompact : LockScreenLayout.pillSizeExpanded
-    }
-    private var radius: CGFloat {
-        isCompact ? LockScreenLayout.pillCornerRadiusCompact : LockScreenLayout.pillCornerRadiusExpanded
-    }
-
     var body: some View {
         // 100% transparent Liquid Glass — no dark tint, soft text shadows
         // keep the white content legible.
         LiquidGlassPanel(
-            shape: RoundedRectangle(cornerRadius: radius, style: .continuous),
+            shape: RoundedRectangle(cornerRadius: LockScreenLayout.pillCornerRadius, style: .continuous),
             style: .clear
         ) {
-            VStack(spacing: isCompact ? 3 : 12) {
-                VStack(spacing: isCompact ? 1 : 3) {
+            VStack(spacing: 12) {
+                VStack(spacing: 3) {
                     Text(nowPlaying.title)
-                        .font(.system(size: isCompact ? 11 : 17, weight: .semibold))
+                        .font(.system(size: 17, weight: .semibold))
                         .foregroundStyle(.white)
                     Text(nowPlaying.artist)
-                        .font(.system(size: isCompact ? 9 : 14))
+                        .font(.system(size: 14))
                         .foregroundStyle(.white.opacity(0.65))
                 }
                 .lineLimit(1)
-                .contentShape(Rectangle())
-                .onTapGesture { onTapInfo?() }
 
-                ScrubberView(
-                    nowPlaying: nowPlaying,
-                    onSeek: onSeek,
-                    onActivity: {},
-                    compact: isCompact
-                )
+                ScrubberView(nowPlaying: nowPlaying, onSeek: onSeek, onActivity: {})
 
                 TransportButtons(
                     isPlaying: nowPlaying.isPlaying,
                     onPrevious: onPrevious,
                     onPlayPause: onPlayPause,
                     onNext: onNext,
-                    primarySize: isCompact ? 12 : 26,
-                    spacing: isCompact ? 22 : 40
+                    primarySize: 26
                 )
             }
             .shadow(color: .black.opacity(0.3), radius: 4, y: 1)
-            .padding(.horizontal, isCompact ? 10 : 20)
-            .padding(.vertical, isCompact ? 5 : 16)
-            .frame(width: size.width, height: size.height)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
+            .frame(width: LockScreenLayout.lyricsPillSize.width,
+                   height: LockScreenLayout.lyricsPillSize.height)
         }
     }
 }
