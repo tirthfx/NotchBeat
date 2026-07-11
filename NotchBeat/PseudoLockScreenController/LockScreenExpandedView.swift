@@ -15,6 +15,10 @@ struct LockScreenExpandedView: View {
     let onNext: () -> Void
     let onSeek: (TimeInterval) -> Void
 
+    /// Drives the grow-on-open zoom: the cluster springs from 35% scale when
+    /// the view appears (clicking the widget, or returning from lyrics).
+    @State private var appeared = false
+
     var body: some View {
         // Reference proportions: the cover dominates and the mini control pill
         // below is clearly narrower than the art, with a neutral shadow (only
@@ -22,7 +26,7 @@ struct LockScreenExpandedView: View {
         VStack(spacing: 18) {
             artwork
                 .frame(width: 480, height: 480)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                 .matchedGeometryEffect(id: LockScreenMorph.art, in: namespace)
                 .shadow(color: .black.opacity(0.45), radius: 28, y: 14)
                 .shadow(color: accent.opacity(0.2), radius: 30)
@@ -36,6 +40,11 @@ struct LockScreenExpandedView: View {
                 onSeek: onSeek
             )
         }
+        .scaleEffect(appeared ? 1 : 0.35)
+        .opacity(appeared ? 1 : 0)
+        .onAppear {
+            withAnimation(LockScreenUIState.spring) { appeared = true }
+        }
     }
 
     @ViewBuilder
@@ -45,7 +54,7 @@ struct LockScreenExpandedView: View {
                 .resizable()
                 .aspectRatio(contentMode: .fill)
         } else {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: 6, style: .continuous)
                 .fill(Color(white: 0.22))
                 .overlay {
                     Image(systemName: "music.note")
