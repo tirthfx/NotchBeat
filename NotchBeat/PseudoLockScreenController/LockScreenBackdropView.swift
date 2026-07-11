@@ -215,13 +215,15 @@ private struct GlassClockView: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             VStack(spacing: 0) {
                 Text(context.date, format: .dateTime.weekday(.abbreviated).month(.abbreviated).day())
-                    .font(.system(size: compact ? 17 : 24, weight: .semibold))
+                    .font(.system(size: compact ? 15 : 24, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.9))
                     .shadow(color: .black.opacity(0.3), radius: 6, y: 1)
 
+                // No AM/PM suffix — the reference lock-screen clock is bare
+                // hour:minute.
                 glassNumerals(
-                    Text(context.date, format: .dateTime.hour().minute()),
-                    size: compact ? 64 : 132
+                    Text(context.date, format: .dateTime.hour(.defaultDigits(amPM: .omitted)).minute()),
+                    size: compact ? 78 : 132
                 )
             }
         }
