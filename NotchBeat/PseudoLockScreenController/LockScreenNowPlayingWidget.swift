@@ -16,6 +16,18 @@ struct LockScreenNowPlayingWidget: View {
     let onSeek: (TimeInterval) -> Void
 
     var body: some View {
+        // 100% transparent Liquid Glass — no dark tint, the wallpaper refracts
+        // straight through. Soft text shadows keep white content legible.
+        LiquidGlassPanel(
+            shape: RoundedRectangle(cornerRadius: 16, style: .continuous),
+            style: .clear
+        ) {
+            widgetContent
+        }
+        .shadow(color: .black.opacity(0.22), radius: 18, y: 6)
+    }
+
+    private var widgetContent: some View {
         VStack(spacing: 10) {
             HStack(spacing: 10) {
                 artwork
@@ -49,21 +61,9 @@ struct LockScreenNowPlayingWidget: View {
                 spacing: 30
             )
         }
+        .shadow(color: .black.opacity(0.3), radius: 4, y: 1)
         .padding(14)
         .frame(width: 300)
-        .background {
-            let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
-            // Frosted glass + a dark tint so white text stays legible over any
-            // wallpaper (bright or dark). No accent rim here — the reference
-            // widget is a plain dark card with only a hairline edge.
-            ZStack {
-                shape.fill(.ultraThinMaterial)
-                shape.fill(.black.opacity(0.28))
-                shape.strokeBorder(.white.opacity(0.12), lineWidth: 1)
-            }
-        }
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .shadow(color: .black.opacity(0.3), radius: 20, y: 6)
     }
 
     @ViewBuilder
