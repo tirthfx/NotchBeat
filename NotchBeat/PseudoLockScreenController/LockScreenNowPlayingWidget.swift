@@ -1,67 +1,56 @@
 import AppKit
 import SwiftUI
 
-/// The compact now-playing widget on the lock screen (PRD §3.2 L1, reference
-/// image 1): a frosted card floating over the wallpaper with album art, track
-/// info, a scrubber, and transport controls. Tapping the art / track info
-/// expands to the full view (L2). Reuses `ScrubberView` and `TransportButtons`.
-struct LockScreenNowPlayingWidget: View {
+/// The now-playing cluster on the lock screen: centered album art with the
+/// glass control pill beneath it. ONE persistent view serves both the compact
+/// (L1) and expanded (L2) states — art size, corner radius, gaps, and the pill
+/// all interpolate in a single coordinated spring driven by `isExpanded`, so
+/// the morph can never degrade into a crossfade (all constants:
+/// LockScreenLayout). Tapping the art or track info toggles expand/collapse;
+/// the transport controls keep their own taps.
+struct LockScreenNowPlayingCluster: View {
     let nowPlaying: NowPlaying
     let albumArt: NSImage?
-    let onExpand: () -> Void
+    let isExpanded: Bool
+    let namespace: Namespace.ID
+    let onToggleExpand: () -> Void
     let onPlayPause: () -> Void
     let onPrevious: () -> Void
     let onNext: () -> Void
     let onSeek: (TimeInterval) -> Void
 
-    var body: some View {
-        // 100% transparent Liquid Glass — no dark tint, the wallpaper refracts
-        // straight through. Soft text shadows keep white content legible.
-        LiquidGlassPanel(
-            shape: RoundedRectangle(cornerRadius: 16, style: .continuous),
-            style: .clear
-        ) {
-            widgetContent
-        }
-        .shadow(color: .black.opacity(0.22), radius: 18, y: 6)
+    private var artSize: CGFloat {
+        isExpanded ? LockScreenLayout.artSizeExpanded : LockScreenLayout.artSizeCompact
+    }
+    private var artRadius: CGFloat {
+        isExpanded ? LockScreenLayout.artCornerRadiusExpanded : LockScreenLayout.artCornerRadiusCompact
     }
 
-    private var widgetContent: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 10) {
-                artwork
-                    .frame(width: 44, height: 44)
-                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(nowPlaying.title)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.white)
-                    Text(nowPlaying.artist)
-                        .font(.system(size: 11))
-                        .foregroundStyle(.white.opacity(0.65))
-                }
-                .lineLimit(1)
-                Spacer(minLength: 0)
-            }
-            // Tapping the art / track info opens the expanded view; the
-            // transport buttons below keep their own taps.
-            .contentShape(Rectangle())
-            .onTapGesture(perform: onExpand)
+    var body: some View {
+        VStack(spacing: isExpanded ? LockScreenLayout.artToPillGapExpanded
+                                   : LockScreenLayout.artToPillGapCompact) {
+            artwork
+                .frame(width: artSize, height: artSize)
+                .clipShape(RoundedRectangle(cornerRadius: artRadius, style: .continuous))
+                // Hero id for the L2 ↔ L3 (lyrics) morph; inert during L1 ↔ L2
+                // where this same view simply animates its own frame.
+                .matchedGeometryEffect(id: LockScreenMorph.art, in: namespace)
+                .shadow(color: .black.opacity(0.45),
+                        radius: isExpanded ? 28 : 16,
+                        y: isExpanded ? 14 : 8)
+                .contentShape(Rectangle())
+                .onTapGesture(perform: onToggleExpand)
 
-            ScrubberView(nowPlaying: nowPlaying, onSeek: onSeek, onActivity: {})
-
-            TransportButtons(
-                isPlaying: nowPlaying.isPlaying,
-                onPrevious: onPrevious,
+            LockScreenControlPill(
+                nowPlaying: nowPlaying,
+                isCompact: !isExpanded,
+                onTapInfo: onToggleExpand,
                 onPlayPause: onPlayPause,
+                onPrevious: onPrevious,
                 onNext: onNext,
-                primarySize: 20,
-                spacing: 30
+                onSeek: onSeek
             )
         }
-        .shadow(color: .black.opacity(0.3), radius: 4, y: 1)
-        .padding(14)
-        .frame(width: 300)
     }
 
     @ViewBuilder
@@ -71,11 +60,11 @@ struct LockScreenNowPlayingWidget: View {
                 .resizable()
                 .aspectRatio(contentMode: .fill)
         } else {
-            RoundedRectangle(cornerRadius: 7, style: .continuous)
-                .fill(Color(white: 0.25))
+            Rectangle()
+                .fill(Color(white: 0.22))
                 .overlay {
                     Image(systemName: "music.note")
-                        .font(.system(size: 20, weight: .medium))
+                        .font(.system(size: isExpanded ? 80 : 44, weight: .medium))
                         .foregroundStyle(.white.opacity(0.8))
                 }
         }
