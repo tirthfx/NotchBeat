@@ -37,26 +37,27 @@ struct TransportButtons: View {
     }
 }
 
-/// The frosted control pill (title/artist, scrubber, transport) shown below the
-/// album art in the expanded (L2) and lyrics (L3) lock-screen states.
+/// The compact frosted mini-player (title/artist, scrubber, transport) shown
+/// below the album art in the expanded (L2) and lyrics (L3) lock-screen
+/// states. Reference look: a small dark pill, clearly narrower than the art,
+/// with a plain hairline edge.
 struct LockScreenControlPill: View {
     let nowPlaying: NowPlaying
-    var accent: Color = .white
-    /// Sized to match the album art above it in the expanded state.
-    var width: CGFloat = 360
+    /// Narrower than the album art above it (reference proportions).
+    var width: CGFloat = 260
     let onPlayPause: () -> Void
     let onPrevious: () -> Void
     let onNext: () -> Void
     let onSeek: (TimeInterval) -> Void
 
     var body: some View {
-        VStack(spacing: 14) {
-            VStack(spacing: 3) {
+        VStack(spacing: 8) {
+            VStack(spacing: 2) {
                 Text(nowPlaying.title)
-                    .font(.system(size: 17, weight: .semibold))
+                    .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(.white)
                 Text(nowPlaying.artist)
-                    .font(.system(size: 14))
+                    .font(.system(size: 11))
                     .foregroundStyle(.white.opacity(0.65))
             }
             .lineLimit(1)
@@ -68,21 +69,21 @@ struct LockScreenControlPill: View {
                 onPrevious: onPrevious,
                 onPlayPause: onPlayPause,
                 onNext: onNext,
-                primarySize: 30
+                primarySize: 22,
+                spacing: 32
             )
-            .padding(.top, 2)
         }
-        .padding(20)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
         .frame(width: width)
         .background {
-            let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+            let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
             ZStack {
                 shape.fill(.ultraThinMaterial)
                 shape.fill(.black.opacity(0.28))
-                // Faint accent rim picked from the album art.
-                shape.strokeBorder(accent.opacity(0.5), lineWidth: 1)
+                shape.strokeBorder(.white.opacity(0.12), lineWidth: 1)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
