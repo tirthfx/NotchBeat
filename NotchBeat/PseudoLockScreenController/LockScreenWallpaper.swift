@@ -8,10 +8,17 @@ import SwiftUI
 final class LockScreenWallpaper: ObservableObject {
     @Published private(set) var image: NSImage?
     @Published private(set) var isCustom = false
+    /// Blur applied to the wallpaper in the idle (widget) state, adjustable
+    /// from the lock screen itself. The expanded states frost fully regardless.
+    @Published var idleBlur: Double {
+        didSet { UserDefaults.standard.set(idleBlur, forKey: blurKey) }
+    }
 
     private let key = "lockscreen.wallpaperPath"
+    private let blurKey = "lockscreen.wallpaperBlur"
 
     init() {
+        idleBlur = UserDefaults.standard.double(forKey: blurKey)
         reload()
     }
 
