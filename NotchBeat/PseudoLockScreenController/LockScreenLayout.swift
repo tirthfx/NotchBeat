@@ -19,19 +19,20 @@ enum LockScreenLayout {
     /// correct; keep this absolute value even when the idle clock moves).
     static let timeFontCardRatio: CGFloat = 0.145
 
-    // MARK: Album art — card state (round-2, target-4)
-    /// Perfect square, horizontally centered; top edge 22% down (pulled up
-    /// closer to the clock), side 47% of H (≈31% of W).
-    static let artTopRatio: CGFloat = 0.22
-    static let artSideRatio: CGFloat = 0.47
+    // MARK: Album art — card state (round 8: exact values from the Figma
+    // "lockscreen 2" frame, 1280×832 canvas, via get_metadata — art rect
+    // x=440 y=216 w=400 h=400. Center-x (640) confirms horizontal centering.
+    static let artTopRatio: CGFloat = 216.0 / 832.0
+    static let artSideRatio: CGFloat = 400.0 / 832.0
     static let artCornerRadius: CGFloat = 12
 
-    // MARK: Now-playing pill — card state
-    /// Width matches the album art above it exactly (round-2: "widen to match
-    /// the album's new width"); height ≈21% of H (round-3: +30%, the pill
-    /// read short/cramped), starting 5.4% of H below the art's bottom edge.
-    static let pillHeightRatio: CGFloat = 0.21
-    static let artToPillGapRatio: CGFloat = 0.054
+    // MARK: Now-playing pill — card state (round 8: Figma pill rect
+    // x=498 y=627 w=284 h=145 — NOT the same width as the art (400) as
+    // round-2 had it; superseded by the current Figma design. Gap to the
+    // art's bottom edge (627 - (216+400) = 11px) is much tighter too.
+    static let pillWidthRatio: CGFloat = 284.0 / 1280.0
+    static let pillHeightRatio: CGFloat = 145.0 / 832.0
+    static let artToPillGapRatio: CGFloat = 11.0 / 832.0
     static let pillCornerRadius: CGFloat = 24
 
     // MARK: Lyrics state (L3) keeps a fixed card-style pill under its art.

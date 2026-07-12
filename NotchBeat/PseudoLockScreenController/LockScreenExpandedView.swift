@@ -22,7 +22,8 @@ struct LockScreenExpandedClock: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             VStack(spacing: 0) {
                 Text(context.date, format: .dateTime.weekday(.abbreviated).month(.abbreviated).day())
-                    .font(.system(size: LockScreenLayout.clockDateFontSize, weight: .semibold))
+                    // `design: .default` is SF Pro (the system font on macOS).
+                    .font(.system(size: LockScreenLayout.clockDateFontSize, weight: .semibold, design: .default))
                     .foregroundStyle(.white.opacity(0.9))
                     .shadow(color: .black.opacity(0.3), radius: 6, y: 1)
 
@@ -47,8 +48,9 @@ struct LockScreenExpandedClock: View {
     /// Frosted-glass numerals — same treatment as the idle clock (kept as a
     /// deliberate copy: the two clocks must stay independently tunable).
     private func glassNumerals(_ text: Text, size: CGFloat) -> some View {
+        // `design: .default` is SF Pro (the system font on macOS).
         let styled = text
-            .font(.system(size: size, weight: .bold))
+            .font(.system(size: size, weight: .bold, design: .default))
         return styled
             .foregroundStyle(.thinMaterial)
             .overlay { styled.foregroundStyle(.white.opacity(0.3)) }
@@ -88,8 +90,9 @@ struct LockScreenExpandedCard: View {
 
     private var pillSize: CGSize {
         CGSize(
-            // The pill's width matches the album art exactly (round-2).
-            width: artSide,
+            // Round 8: pill width is its own Figma-measured ratio, narrower
+            // than the art above it (no longer tied to artSide).
+            width: screen.width * LockScreenLayout.pillWidthRatio,
             height: screen.height * LockScreenLayout.pillHeightRatio
         )
     }

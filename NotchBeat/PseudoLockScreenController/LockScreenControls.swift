@@ -105,7 +105,11 @@ struct NowPlayingPillContent<Thumb: View>: View {
             )
         }
         .shadow(color: .black.opacity(0.3), radius: 4, y: 1)
-        .padding(.horizontal, 20)
+        // Round 8: horizontal inset matches Figma (idle thumb/time labels sit
+        // 16px from the pill edge; expanded text/time labels sit 15px in —
+        // 16 fits both). Vertical padding + VStack spacing are unchanged:
+        // their sum already reproduces the exact 145px pill height.
+        .padding(.horizontal, 16)
         .padding(.vertical, 14)
     }
 }
