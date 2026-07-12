@@ -11,17 +11,30 @@ struct LockScreenLyricsView: View {
     let track: NowPlaying
     let albumArt: NSImage?
     let accent: Color
+    /// The lock-screen window's size — round 10: art/pill/spacing now scale
+    /// off this (were fixed pixel values), matching the idle/expanded states.
+    let screen: CGSize
     let namespace: Namespace.ID
     let onPlayPause: () -> Void
     let onPrevious: () -> Void
     let onNext: () -> Void
     let onSeek: (TimeInterval) -> Void
 
+    // MARK: Derived geometry (round 10: measured from a 1404×896 reference
+    // photo of the target look — see LockScreenLayout for the source ratios).
+    private var artSide: CGFloat { screen.height * LockScreenLayout.lyricsArtSideRatio }
+    private var pillSize: CGSize {
+        CGSize(
+            width: artSide * LockScreenLayout.lyricsPillWidthToArtRatio,
+            height: screen.height * LockScreenLayout.lyricsPillHeightRatio
+        )
+    }
+
     var body: some View {
-        HStack(spacing: 56) {
-            VStack(spacing: 24) {
+        HStack(spacing: screen.width * LockScreenLayout.lyricsColumnGapRatio) {
+            VStack(spacing: screen.height * LockScreenLayout.lyricsArtToPillGapRatio) {
                 artwork
-                    .frame(width: 220, height: 220)
+                    .frame(width: artSide, height: artSide)
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .matchedGeometryEffect(id: LockScreenMorph.art, in: namespace)
                     .shadow(color: .black.opacity(0.45), radius: 24, y: 12)
@@ -30,19 +43,20 @@ struct LockScreenLyricsView: View {
 
                 LockScreenControlPill(
                     nowPlaying: track,
+                    size: pillSize,
                     onPlayPause: onPlayPause,
                     onPrevious: onPrevious,
                     onNext: onNext,
                     onSeek: onSeek
                 )
             }
-            .frame(width: 360)
+            .frame(width: artSide)
 
             lyricsContent
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
-        .padding(.horizontal, 90)
-        .padding(.vertical, 70)
+        .padding(.horizontal, screen.width * LockScreenLayout.lyricsHorizontalPaddingRatio)
+        .padding(.vertical, screen.height * LockScreenLayout.lyricsVerticalPaddingRatio)
         .task(id: track.trackID) { lyrics.load(for: track) }
     }
 
@@ -54,17 +68,26 @@ struct LockScreenLyricsView: View {
                 ProgressView().controlSize(.large).tint(.white)
             }
         case .loaded(.synced(let lines)):
+            // Round 12: precisely measured off a zoomed crop of the current
+            // line in the reference photo — cap-height ≈27.5px on the
+            // 1404×896 photo canvas → ≈38pt font size (cap-height ≈71% of
+            // point size for this typeface). otherSize keeps the same ratio
+            // to currentSize the photo shows (~0.71). expandNoteGaps gives
+            // "♪" instrumental lines a deliberate section-break gap instead
+            // of packing them like a normal line.
             SyncedLyricsView(
                 lines: lines,
                 track: track,
-                currentSize: 26,
-                otherSize: 20,
-                lineSpacing: 16,
+                currentSize: 38,
+                otherSize: 27,
+                lineSpacing: 20,
                 horizontalPadding: 0,
-                currentColor: accent
+                currentColor: accent,
+                edgeFade: true,
+                expandNoteGaps: true
             )
         case .loaded(.plain(let text)):
-            PlainLyricsView(text: text, fontSize: 20, horizontalPadding: 0)
+            PlainLyricsView(text: text, fontSize: 27, horizontalPadding: 0, edgeFade: true)
         case .loaded(.unavailable):
             centered {
                 VStack(spacing: 12) {

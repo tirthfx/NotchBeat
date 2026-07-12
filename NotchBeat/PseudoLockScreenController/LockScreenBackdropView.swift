@@ -74,6 +74,7 @@ struct LockScreenBackdropView: View {
                         track: nowPlaying,
                         albumArt: metadata.albumArt,
                         accent: metadata.accentColor,
+                        screen: geo.size,
                         namespace: morph,
                         onPlayPause: { Task { await metadata.togglePlayPause() } },
                         onPrevious: { Task { await metadata.skipToPrevious() } },

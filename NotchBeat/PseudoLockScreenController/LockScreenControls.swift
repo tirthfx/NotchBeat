@@ -171,6 +171,9 @@ struct TransportButtons: View {
 /// pill inside LockScreenExpandedCard.
 struct LockScreenControlPill: View {
     let nowPlaying: NowPlaying
+    /// Round 10: caller-supplied, derived from screen size (was a fixed
+    /// constant) so this scales the same way the art above it does.
+    let size: CGSize
     let onPlayPause: () -> Void
     let onPrevious: () -> Void
     let onNext: () -> Void
@@ -207,8 +210,7 @@ struct LockScreenControlPill: View {
             .shadow(color: .black.opacity(0.3), radius: 4, y: 1)
             .padding(.horizontal, 20)
             .padding(.vertical, 16)
-            .frame(width: LockScreenLayout.lyricsPillSize.width,
-                   height: LockScreenLayout.lyricsPillSize.height)
+            .frame(width: size.width, height: size.height)
         }
     }
 }
