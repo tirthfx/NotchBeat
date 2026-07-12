@@ -22,26 +22,28 @@ private enum IdleLayout {
     // MARK: Clock
     /// Top padding of the date+clock block, as a fraction of screen height.
     static let clockTopRatio: CGFloat = 0.055
-    static let dateFontSize: CGFloat = 17
-    /// Target digit-ink height is 21.4% of screen height. Calibrated by
-    /// offscreen render (round 7): at ratio 0.305 the "4:47" ink measures
-    /// exactly 21.40% of screen height. (SF Pro's cap height is ~70% of the
-    /// point size, hence 0.214 / 0.70 ≈ 0.305.)
-    static let timeFontRatio: CGFloat = 0.305
+    // Round 9: exact values from get_design_context on the Figma
+    // "lockscreen" frame (1280×832 canvas) — date is 24px, time digits are
+    // 128px (a POINT-SIZE ratio, not the round-7 ink-height calibration,
+    // which was roughly 2x too large).
+    static let dateFontSize: CGFloat = 24
+    static let timeFontRatio: CGFloat = 128.0 / 832.0
 
     // MARK: Now-playing pill (round 6: full pill content at idle)
+    // Round 8: exact values pulled from the Figma "lockscreen" frame
+    // (1280×832 canvas) via get_metadata — pill rect x=495 y=527 w=290 h=145.
+    // Its center-x (640) lands exactly on the frame's horizontal midpoint,
+    // so the pill is CENTERED, not left-anchored (superseding round 6).
     /// Fraction of screen WIDTH.
-    static let pillWidthRatio: CGFloat = 0.24
+    static let pillWidthRatio: CGFloat = 290.0 / 1280.0
     /// Fraction of screen HEIGHT.
-    static let pillHeightRatio: CGFloat = 0.18
+    static let pillHeightRatio: CGFloat = 145.0 / 832.0
     /// The pill's TOP edge, as a fraction of screen height.
-    static let pillTopRatio: CGFloat = 0.46
-    /// Margin from the screen's left edge, as a fraction of screen width.
-    static let pillLeftMarginRatio: CGFloat = 0.02
+    static let pillTopRatio: CGFloat = 527.0 / 832.0
     /// Same corner treatment as the expanded pill, at the smaller scale.
     static let pillCornerRadius: CGFloat = 24
-    /// Leading album thumbnail beside the title/artist block.
-    static let thumbSize: CGFloat = 44
+    /// Leading album thumbnail beside the title/artist block (Figma: 50×50).
+    static let thumbSize: CGFloat = 50
     static let thumbCornerRadius: CGFloat = 8
 }
 
@@ -55,7 +57,8 @@ struct LockScreenIdleClock: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             VStack(spacing: 0) {
                 Text(verbatim: Self.dateFormatter.string(from: context.date))
-                    .font(.system(size: IdleLayout.dateFontSize, weight: .semibold))
+                    // `design: .default` is SF Pro (the system font on macOS).
+                    .font(.system(size: IdleLayout.dateFontSize, weight: .semibold, design: .default))
                     .foregroundStyle(.white.opacity(0.9))
                     .shadow(color: .black.opacity(0.3), radius: 6, y: 1)
 
@@ -98,8 +101,9 @@ struct LockScreenIdleClock: View {
     /// with a soft white bloom and a dark shadow for legibility on light
     /// wallpapers. Proportional digits — tabular figures read too boxy.
     private func glassNumerals(_ text: Text, size: CGFloat) -> some View {
+        // `design: .default` is SF Pro (the system font on macOS).
         let styled = text
-            .font(.system(size: size, weight: .bold))
+            .font(.system(size: size, weight: .bold, design: .default))
         return styled
             .foregroundStyle(.thinMaterial)
             .overlay { styled.foregroundStyle(.white.opacity(0.3)) }
@@ -157,8 +161,10 @@ struct LockScreenIdleNowPlayingChip: View {
         // Anchored to the screen frame directly (round 7): position is derived
         // only from `screen` (the backdrop's full-screen geometry) — never
         // from the clock or any sibling — so top-edge lands at pillTopRatio.
+        // Round 8: Figma's pill center-x sits exactly on the screen's
+        // horizontal midpoint, so it's centered (not left-anchored).
         .position(
-            x: screen.width * IdleLayout.pillLeftMarginRatio + pillSize.width / 2,
+            x: screen.width / 2,
             y: screen.height * IdleLayout.pillTopRatio + pillSize.height / 2
         )
         .frameProbe("idle-pill", screen: screen)
