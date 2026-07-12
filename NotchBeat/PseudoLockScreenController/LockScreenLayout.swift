@@ -14,7 +14,11 @@ enum LockScreenLayout {
     // MARK: Clock — card state
     /// Top padding of the clock block, as a fraction of H.
     static let clockTopRatio: CGFloat = 0.055
-    static let clockDateFontSize: CGFloat = 17
+    /// Round 11: matched to the idle clock's Figma-exact date size (24px,
+    /// via get_design_context on the "lockscreen" frame) so the date reads
+    /// identically across every scene — idle, expanded, and lyrics (which
+    /// reuses this same expanded clock).
+    static let clockDateFontSize: CGFloat = 24
     /// Card-state time font (round-3: measured 10.9% ink vs 10.5% target —
     /// correct; keep this absolute value even when the idle clock moves).
     static let timeFontCardRatio: CGFloat = 0.145
@@ -35,8 +39,21 @@ enum LockScreenLayout {
     static let artToPillGapRatio: CGFloat = 11.0 / 832.0
     static let pillCornerRadius: CGFloat = 24
 
-    // MARK: Lyrics state (L3) keeps a fixed card-style pill under its art.
-    static let lyricsPillSize = CGSize(width: 360, height: 190)
+    // MARK: Lyrics state (L3) — round 10: measured from a reference photo
+    // (1404×896) of the target look, since this state has no Figma frame.
+    // Photo measurements: art 355×365 at x=160 y=262; pill 305×180 at x=178
+    // y=665 (inset under the art, not left-aligned to it — same "narrower
+    // pill" language as the expanded card); lyrics text column starts at
+    // x=755 (a 240px gap past the art's right edge).
+    static let lyricsArtSideRatio: CGFloat = 365.0 / 896.0   // fraction of H
+    static let lyricsPillWidthToArtRatio: CGFloat = 305.0 / 355.0 // fraction of the art's own side
+    static let lyricsPillHeightRatio: CGFloat = 180.0 / 896.0 // fraction of H
+    static let lyricsArtToPillGapRatio: CGFloat = 38.0 / 896.0 // fraction of H
+    static let lyricsColumnGapRatio: CGFloat = 240.0 / 1404.0 // fraction of W, art→lyrics gap
+    static let lyricsHorizontalPaddingRatio: CGFloat = 160.0 / 1404.0 // fraction of W
+    /// Total art-top ratio measured at 262/896 ≈ 0.292; the backdrop already
+    /// applies a 0.14 top pad to clear the clock, so this is the remainder.
+    static let lyricsVerticalPaddingRatio: CGFloat = 0.292 - 0.14
 
     /// The single coordinated expand/collapse spring (response ≈0.45,
     /// dampingFraction ≈0.75) — every animating property rides this curve.

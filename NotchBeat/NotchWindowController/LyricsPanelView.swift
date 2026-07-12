@@ -81,6 +81,14 @@ struct SyncedLyricsView: View {
     var horizontalPadding: CGFloat = 24
     /// Color of the line currently being sung (album-art accent); default white.
     var currentColor: Color = .white
+    /// Round 10: fades lines to transparent as they approach the top/bottom
+    /// edges (the lock screen's reference look). Off by default — the notch
+    /// panel already clips to its own glass shape and doesn't want this.
+    var edgeFade: Bool = false
+    /// Round 12: gives empty ("♪" instrumental) lines extra breathing room
+    /// above and below, so they read as a deliberate section break instead
+    /// of just another cramped row (reference photo). Off by default.
+    var expandNoteGaps: Bool = false
 
     @State private var currentIndex = 0
 
@@ -95,6 +103,7 @@ struct SyncedLyricsView: View {
                     Spacer().frame(height: 40)
                     ForEach(lines) { line in
                         lineView(line)
+                            .padding(.vertical, expandNoteGaps && line.text.isEmpty ? lineSpacing : 0)
                             .id(line.index)
                     }
                     Spacer().frame(height: 60)
@@ -102,6 +111,7 @@ struct SyncedLyricsView: View {
                 .padding(.horizontal, horizontalPadding)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .modifier(EdgeFadeMask(enabled: edgeFade))
             .onReceive(tick) { _ in
                 let position = track.estimatedProgress(at: Date())
                 let index = indexOfLine(at: position)
@@ -117,12 +127,25 @@ struct SyncedLyricsView: View {
     @ViewBuilder
     private func lineView(_ line: LyricLine) -> some View {
         let isCurrent = line.index == currentIndex
+        let distance = abs(line.index - currentIndex)
         Text(line.text.isEmpty ? "♪" : line.text)
             .font(.system(size: isCurrent ? currentSize : otherSize, weight: isCurrent ? .bold : .medium))
-            .foregroundStyle(isCurrent ? currentColor : Color.white.opacity(0.38))
+            .foregroundStyle(isCurrent ? currentColor : Color.white.opacity(lineOpacity(distance: distance)))
+            // Distance blur (reference photo): the immediate neighbor stays
+            // crisp, lines two-or-more away blur — only when edgeFade is on.
+            .blur(radius: edgeFade && distance >= 2 ? min(CGFloat(distance - 1) * 1.5, 3) : 0)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .animation(.easeInOut(duration: 0.25), value: isCurrent)
+    }
+
+    private func lineOpacity(distance: Int) -> Double {
+        guard edgeFade else { return 0.38 }
+        switch distance {
+        case 0: return 1
+        case 1: return 0.7
+        default: return 0.32
+        }
     }
 
     /// Index of the last line whose timestamp has passed (the line being sung).
@@ -140,6 +163,7 @@ struct PlainLyricsView: View {
     let text: String
     var fontSize: CGFloat = 13
     var horizontalPadding: CGFloat = 24
+    var edgeFade: Bool = false
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
@@ -149,6 +173,33 @@ struct PlainLyricsView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, horizontalPadding)
                 .padding(.vertical, 16)
+        }
+        .modifier(EdgeFadeMask(enabled: edgeFade))
+    }
+}
+
+/// Round 10: fades content to transparent at the top/bottom edges of a
+/// scrolling container (the lock screen's lyrics look, per reference photo).
+/// A no-op when `enabled` is false, so existing callers are unaffected.
+private struct EdgeFadeMask: ViewModifier {
+    let enabled: Bool
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content.mask(
+                LinearGradient(
+                    stops: [
+                        .init(color: .clear, location: 0),
+                        .init(color: .black, location: 0.12),
+                        .init(color: .black, location: 0.88),
+                        .init(color: .clear, location: 1)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+        } else {
+            content
         }
     }
 }
