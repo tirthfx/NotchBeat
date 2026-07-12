@@ -17,6 +17,7 @@
 		72522930F2F1674F82C61598 /* VolumeController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EBE1A010C9C568DF7EF30B9 /* VolumeController.swift */; };
 		7CE2042F64E912316794D314 /* ExpandedPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C0A326FFF2D90FCF3CA1C1C /* ExpandedPlayerView.swift */; };
 		852BCE6356651B307827CFA9 /* LiquidGlassUI.swift in Sources */ = {isa = PBXBuildFile; fileRef = C001B28DA5319FDF1493DCE6 /* LiquidGlassUI.swift */; };
+		88AB44AB1332249DE098CDB5 /* LockScreenIdleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75CC9F32E24975FC2BB9BF8E /* LockScreenIdleView.swift */; };
 		8CECBA1806341C3ACDF9666D /* GlobalHotKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = E114462CC31BFC8BFDB6571D /* GlobalHotKey.swift */; };
 		935A65F30FA58FFC1F3F9D3D /* NotchUIState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 797E3149A2DA6244346D8F0A /* NotchUIState.swift */; };
 		A31B6E43848E58D0BB123FA5 /* MultitouchSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D8D3F3BC53E976887A43AB3 /* MultitouchSupport.swift */; };
@@ -36,7 +37,7 @@
 		E1403BD41DF3C6FEEE6AE730 /* AlbumArtColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A6B47FE1219D7765B6B11F6 /* AlbumArtColor.swift */; };
 		E7227127738431B9CA49DA60 /* NotchWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C99A7818B9692BE3A3237E75 /* NotchWindowController.swift */; };
 		ECBB61F19F9B55A9BB57631E /* LockScreenControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30FA4A6CC5E1F4A8DBCB4DAA /* LockScreenControls.swift */; };
-		F1494A1F40A2D6FFCBC28F17 /* LockScreenNowPlayingWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8741427FCCF71EA5F049344D /* LockScreenNowPlayingWidget.swift */; };
+		EFA41F7AEDAB74B765C30B56 /* LockScreenExpandedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A614F3F6690B30F4FB4E602A /* LockScreenExpandedView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -53,14 +54,15 @@
 		5EBE1A010C9C568DF7EF30B9 /* VolumeController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VolumeController.swift; sourceTree = "<group>"; };
 		68EB8D95060ED9D416B0AD35 /* PseudoLockScreenController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PseudoLockScreenController.swift; sourceTree = "<group>"; };
 		709D63BE29CA0D22B1F331FB /* SpotifyAPIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpotifyAPIClient.swift; sourceTree = "<group>"; };
+		75CC9F32E24975FC2BB9BF8E /* LockScreenIdleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenIdleView.swift; sourceTree = "<group>"; };
 		797E3149A2DA6244346D8F0A /* NotchUIState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchUIState.swift; sourceTree = "<group>"; };
 		7C75977B9D3E98AEEFDDE820 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		7D3213245D2618045EA009B9 /* NotchMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchMetrics.swift; sourceTree = "<group>"; };
 		7F19FAF1275C541AB173F1F7 /* MediaMetadataService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaMetadataService.swift; sourceTree = "<group>"; };
 		81D658A3FC6D7C63D43E2149 /* LyricsPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsPanelView.swift; sourceTree = "<group>"; };
-		8741427FCCF71EA5F049344D /* LockScreenNowPlayingWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenNowPlayingWidget.swift; sourceTree = "<group>"; };
 		898EE9859801623F36E78015 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		9404B9EDA37A59B491EF92E1 /* LockScreenBackdropView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenBackdropView.swift; sourceTree = "<group>"; };
+		A614F3F6690B30F4FB4E602A /* LockScreenExpandedView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenExpandedView.swift; sourceTree = "<group>"; };
 		A862BCC79D94A263060B84F3 /* NotchRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchRootView.swift; sourceTree = "<group>"; };
 		C001B28DA5319FDF1493DCE6 /* LiquidGlassUI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiquidGlassUI.swift; sourceTree = "<group>"; };
 		C6DDE1A937A6DE6D87F8066F /* LockScreenLyricsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenLyricsView.swift; sourceTree = "<group>"; };
@@ -81,9 +83,10 @@
 				E114462CC31BFC8BFDB6571D /* GlobalHotKey.swift */,
 				9404B9EDA37A59B491EF92E1 /* LockScreenBackdropView.swift */,
 				30FA4A6CC5E1F4A8DBCB4DAA /* LockScreenControls.swift */,
+				A614F3F6690B30F4FB4E602A /* LockScreenExpandedView.swift */,
+				75CC9F32E24975FC2BB9BF8E /* LockScreenIdleView.swift */,
 				E34E04AFF0EF337B09488D2F /* LockScreenLayout.swift */,
 				C6DDE1A937A6DE6D87F8066F /* LockScreenLyricsView.swift */,
-				8741427FCCF71EA5F049344D /* LockScreenNowPlayingWidget.swift */,
 				474238E0460DBDA760586035 /* LockScreenUIState.swift */,
 				16113F68F8AABB7034250A19 /* LockScreenWallpaper.swift */,
 				68EB8D95060ED9D416B0AD35 /* PseudoLockScreenController.swift */,
@@ -260,9 +263,10 @@
 				852BCE6356651B307827CFA9 /* LiquidGlassUI.swift in Sources */,
 				B03F55117440084F1A9EEC47 /* LockScreenBackdropView.swift in Sources */,
 				ECBB61F19F9B55A9BB57631E /* LockScreenControls.swift in Sources */,
+				EFA41F7AEDAB74B765C30B56 /* LockScreenExpandedView.swift in Sources */,
+				88AB44AB1332249DE098CDB5 /* LockScreenIdleView.swift in Sources */,
 				437E1ACCA99EA5DC1F2AC1C6 /* LockScreenLayout.swift in Sources */,
 				AE3D9D73EE09457F9FC9F512 /* LockScreenLyricsView.swift in Sources */,
-				F1494A1F40A2D6FFCBC28F17 /* LockScreenNowPlayingWidget.swift in Sources */,
 				C1A583D31E0BE32E48DD776A /* LockScreenUIState.swift in Sources */,
 				C177B8C0317B675C7F35D539 /* LockScreenWallpaper.swift in Sources */,
 				316A63FA9FCD92E88E0BD9A0 /* LyricsPanelView.swift in Sources */,
