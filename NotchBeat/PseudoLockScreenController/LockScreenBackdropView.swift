@@ -2,12 +2,17 @@ import AppKit
 import SwiftUI
 
 /// The lock-screen backdrop: wallpaper + liquid-glass clock, plus the
-/// now-playing surface that morphs between the compact cluster (L1), the
-/// expanded cluster (L2), and lyrics (L3). The clock and the now-playing
-/// cluster are ONE persistent layout across L1↔L2 — the clock keeps its font
-/// size and only shifts down slightly, while art/pill/gaps interpolate — so
-/// expand/collapse is a single coordinated spring rather than a crossfade
-/// (all constants: LockScreenLayout). Expanding also frosts the wallpaper.
+/// now-playing surface across its three states — idle chip (L1), expanded
+/// card (L2), lyrics (L3).
+///
+/// Round 5: idle and expanded are two fully SEPARATE views
+/// (LockScreenIdleView.swift / LockScreenExpandedView.swift) — they share no
+/// layout or subviews, so a fix to one can never break the other. This view
+/// only composes them: the album art carries a matched-geometry hero id in
+/// every state, so expand/collapse still reads as the cover flying between
+/// chip and card on the one coordinated spring, while the clock SNAPS between
+/// its idle and expanded forms (no tween — the transaction strips the
+/// animation). Expanding also frosts the wallpaper.
 struct LockScreenBackdropView: View {
     @ObservedObject var metadata: MediaMetadataService
     @ObservedObject var lyrics: LyricsService
@@ -29,6 +34,9 @@ struct LockScreenBackdropView: View {
 
                 content(in: geo)
             }
+            // Anchor for FrameProbe: this ZStack fills geo (the full screen),
+            // so probed positions read as true screen percentages.
+            .coordinateSpace(name: lockScreenSpace)
             .animation(LockScreenUIState.spring, value: isExpanded)
             // Flips only on idle↔active, not on every poll, so the surface fades
             // in/out cleanly without re-animating as playback progresses.
@@ -47,18 +55,17 @@ struct LockScreenBackdropView: View {
                     .onTapGesture { ui.stepDown() }
             }
 
-            // Clock: rendered at the idle "Large Clock" size; the numerals
-            // scale DOWN for the card state (date keeps its size) — one
-            // persistent view, so the shrink rides the same spring as the
-            // card's growth, and downscaled text stays crisp.
-            GlassClockView(
-                idleFontSize: geo.size.height * LockScreenLayout.timeFontIdleRatio,
-                timeScale: isExpanded
-                    ? LockScreenLayout.timeFontCardRatio / LockScreenLayout.timeFontIdleRatio
-                    : 1
-            )
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .padding(.top, geo.size.height * LockScreenLayout.clockTopRatio)
+            // Clock: two independent views (idle Large Clock vs expanded
+            // date+time). The swap SNAPS — the transaction override strips
+            // the spring, which animates only the now-playing morph.
+            Group {
+                if isExpanded {
+                    LockScreenExpandedClock(screen: geo.size)
+                } else {
+                    LockScreenIdleClock(screen: geo.size)
+                }
+            }
+            .transaction { $0.animation = nil }
 
             if case .active(let nowPlaying) = metadata.state {
                 if ui.presentation == .lyrics {
@@ -76,16 +83,26 @@ struct LockScreenBackdropView: View {
                     .padding(.top, geo.size.height * 0.14) // clear the clock
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .transition(.opacity)
-                } else {
-                    LockScreenNowPlayingCluster(
+                } else if isExpanded {
+                    LockScreenExpandedCard(
                         nowPlaying: nowPlaying,
                         albumArt: metadata.albumArt,
-                        isExpanded: isExpanded,
                         screen: geo.size,
                         namespace: morph,
-                        onToggleExpand: {
-                            ui.presentation == .widget ? ui.expand() : ui.collapse()
-                        },
+                        onCollapse: { ui.collapse() },
+                        onPlayPause: { Task { await metadata.togglePlayPause() } },
+                        onPrevious: { Task { await metadata.skipToPrevious() } },
+                        onNext: { Task { await metadata.skipToNext() } },
+                        onSeek: { position in Task { await metadata.seek(to: position) } }
+                    )
+                    .transition(.opacity)
+                } else {
+                    LockScreenIdleNowPlayingChip(
+                        nowPlaying: nowPlaying,
+                        albumArt: metadata.albumArt,
+                        screen: geo.size,
+                        namespace: morph,
+                        onExpand: { ui.expand() },
                         onPlayPause: { Task { await metadata.togglePlayPause() } },
                         onPrevious: { Task { await metadata.skipToPrevious() } },
                         onNext: { Task { await metadata.skipToNext() } },
@@ -180,54 +197,6 @@ private struct BlurAdjustControl: View {
     }
 }
 
-/// Liquid-glass clock: translucent frosted numerals over the wallpaper with a
-/// soft light bloom. The time is rendered at the idle "Large Clock" size and
-/// visually scaled by `timeScale` for the card state; the date line keeps its
-/// size in both states (per ref-1, only the digits shrink).
-private struct GlassClockView: View {
-    /// The time's font size at idle (screen height × timeFontIdleRatio).
-    let idleFontSize: CGFloat
-    /// 1 at idle; timeFontCardRatio / timeFontIdleRatio when the card is open.
-    var timeScale: CGFloat = 1
-
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            VStack(spacing: 0) {
-                Text(context.date, format: .dateTime.weekday(.abbreviated).month(.abbreviated).day())
-                    .font(.system(size: LockScreenLayout.clockDateFontSize, weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.9))
-                    .shadow(color: .black.opacity(0.3), radius: 6, y: 1)
-
-                // Bare "9:24"-style time (reference image): 12-hour, no leading
-                // zero, no AM/PM — hardcoded format because locale-driven
-                // AM/PM omission zero-pads the hour.
-                glassNumerals(
-                    Text(verbatim: Self.timeFormatter.string(from: context.date)),
-                    size: idleFontSize
-                )
-                .scaleEffect(timeScale, anchor: .top)
-            }
-        }
-    }
-
-    private static let timeFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "h:mm"
-        return formatter
-    }()
-
-    /// Frosted-glass numerals: material-filled glyphs (so the blurred wallpaper
-    /// shows through) brightened by a translucent white overlay, with a soft
-    /// white bloom and a dark shadow for legibility on light wallpapers.
-    /// SF Pro Display Bold with proportional digits, matching the reference
-    /// (tabular figures made "9:24" read too wide and boxy).
-    private func glassNumerals(_ text: Text, size: CGFloat) -> some View {
-        let styled = text
-            .font(.system(size: size, weight: .bold))
-        return styled
-            .foregroundStyle(.thinMaterial)
-            .overlay { styled.foregroundStyle(.white.opacity(0.3)) }
-            .shadow(color: .white.opacity(0.22), radius: 14)
-            .shadow(color: .black.opacity(0.25), radius: 10, y: 3)
-    }
-}
+// The glass clocks live with their states: LockScreenIdleClock in
+// LockScreenIdleView.swift, LockScreenExpandedClock in
+// LockScreenExpandedView.swift.
