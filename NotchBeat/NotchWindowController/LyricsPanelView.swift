@@ -7,6 +7,7 @@ struct LyricsPanelView: View {
     @ObservedObject var lyrics: LyricsService
     let track: NowPlaying
     let layout: NotchLayout
+    var accent: Color = .white
 
     private var panelShape: UnevenRoundedRectangle {
         UnevenRoundedRectangle(
@@ -45,7 +46,7 @@ struct LyricsPanelView: View {
                     .tint(.white)
             }
         case .loaded(.synced(let lines)):
-            SyncedLyricsView(lines: lines, track: track)
+            SyncedLyricsView(lines: lines, track: track, currentColor: accent)
         case .loaded(.plain(let text)):
             PlainLyricsView(text: text)
         case .loaded(.unavailable):
@@ -68,10 +69,18 @@ struct LyricsPanelView: View {
 }
 
 /// Auto-scrolling synced lyrics. A light timer advances the current line off
-/// the estimated playback position (interpolated between ~2.5s polls).
-private struct SyncedLyricsView: View {
+/// the estimated playback position (interpolated between ~2.5s polls). Shared
+/// by the notch lyrics panel and the lock screen (which passes larger fonts);
+/// the defaults match the notch's original sizing.
+struct SyncedLyricsView: View {
     let lines: [LyricLine]
     let track: NowPlaying
+    var currentSize: CGFloat = 16
+    var otherSize: CGFloat = 13
+    var lineSpacing: CGFloat = 10
+    var horizontalPadding: CGFloat = 24
+    /// Color of the line currently being sung (album-art accent); default white.
+    var currentColor: Color = .white
 
     @State private var currentIndex = 0
 
@@ -80,7 +89,7 @@ private struct SyncedLyricsView: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView(.vertical, showsIndicators: false) {
-                LazyVStack(alignment: .leading, spacing: 10) {
+                LazyVStack(alignment: .leading, spacing: lineSpacing) {
                     // Breathing room so the first and last lines can still
                     // center under the highlight.
                     Spacer().frame(height: 40)
@@ -90,7 +99,7 @@ private struct SyncedLyricsView: View {
                     }
                     Spacer().frame(height: 60)
                 }
-                .padding(.horizontal, 24)
+                .padding(.horizontal, horizontalPadding)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .onReceive(tick) { _ in
@@ -109,8 +118,8 @@ private struct SyncedLyricsView: View {
     private func lineView(_ line: LyricLine) -> some View {
         let isCurrent = line.index == currentIndex
         Text(line.text.isEmpty ? "♪" : line.text)
-            .font(.system(size: isCurrent ? 16 : 13, weight: isCurrent ? .bold : .medium))
-            .foregroundStyle(.white.opacity(isCurrent ? 1 : 0.38))
+            .font(.system(size: isCurrent ? currentSize : otherSize, weight: isCurrent ? .bold : .medium))
+            .foregroundStyle(isCurrent ? currentColor : Color.white.opacity(0.38))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .animation(.easeInOut(duration: 0.25), value: isCurrent)
@@ -126,17 +135,19 @@ private struct SyncedLyricsView: View {
     }
 }
 
-/// Unsynced fallback: static, scrollable plain text.
-private struct PlainLyricsView: View {
+/// Unsynced fallback: static, scrollable plain text. Shared by both surfaces.
+struct PlainLyricsView: View {
     let text: String
+    var fontSize: CGFloat = 13
+    var horizontalPadding: CGFloat = 24
 
     var body: some View {
         ScrollView(.vertical, showsIndicators: false) {
             Text(text)
-                .font(.system(size: 13, weight: .medium))
+                .font(.system(size: fontSize, weight: .medium))
                 .foregroundStyle(.white.opacity(0.75))
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 24)
+                .padding(.horizontal, horizontalPadding)
                 .padding(.vertical, 16)
         }
     }

@@ -7,7 +7,14 @@ struct NotchBeatApp: App {
 
     var body: some Scene {
         MenuBarExtra("NotchBeat", systemImage: "music.note") {
-            MenuBarContentView(auth: appDelegate.authManager)
+            MenuBarContentView(
+                auth: appDelegate.authManager,
+                gestureEngine: appDelegate.gestureEngine,
+                wallpaper: appDelegate.lockScreenWallpaper,
+                onToggleLockScreen: { appDelegate.toggleLockScreen() },
+                onChooseWallpaper: { appDelegate.chooseLockScreenWallpaper() },
+                onResetWallpaper: { appDelegate.resetLockScreenWallpaper() }
+            )
         }
     }
 }
