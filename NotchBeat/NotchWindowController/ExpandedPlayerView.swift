@@ -167,7 +167,8 @@ struct ScrubberView: View {
                     Spacer()
                     Text(Self.timestamp(nowPlaying.duration))
                 }
-                .font(.system(size: compact ? 7 : 9, weight: .medium))
+                // Figma "lockscreen" spec: 10px non-compact time labels.
+                .font(.system(size: compact ? 7 : 10, weight: .medium))
                 .monospacedDigit()
                 .foregroundStyle(.white.opacity(0.45))
             }
