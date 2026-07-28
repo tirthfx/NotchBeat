@@ -16,20 +16,19 @@ struct LockScreenExpandedView: View {
     let onSeek: (TimeInterval) -> Void
 
     var body: some View {
-        // Reference proportions: the cover dominates and the mini control pill
-        // below is clearly narrower than the art, with a neutral shadow (only
-        // a whisper of the album accent).
-        VStack(spacing: 18) {
+        VStack(spacing: 28) {
             artwork
-                .frame(width: 360, height: 360)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .frame(width: 320, height: 320)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .matchedGeometryEffect(id: LockScreenMorph.art, in: namespace)
                 .shadow(color: .black.opacity(0.45), radius: 28, y: 14)
-                .shadow(color: accent.opacity(0.2), radius: 30)
+                // Accent bloom picked from the art itself.
+                .shadow(color: accent.opacity(0.5), radius: 40)
 
             LockScreenControlPill(
                 nowPlaying: nowPlaying,
-                width: 260,
+                accent: accent,
+                width: 320,
                 onPlayPause: onPlayPause,
                 onPrevious: onPrevious,
                 onNext: onNext,
@@ -45,7 +44,7 @@ struct LockScreenExpandedView: View {
                 .resizable()
                 .aspectRatio(contentMode: .fill)
         } else {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .fill(Color(white: 0.22))
                 .overlay {
                     Image(systemName: "music.note")

@@ -30,6 +30,7 @@ struct LockScreenLyricsView: View {
 
                 LockScreenControlPill(
                     nowPlaying: track,
+                    accent: accent,
                     onPlayPause: onPlayPause,
                     onPrevious: onPrevious,
                     onNext: onNext,
