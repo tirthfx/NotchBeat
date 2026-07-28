@@ -48,15 +48,17 @@ struct LockScreenBackdropView: View {
             }
 
             // Clock: rendered at the idle "Large Clock" size; the numerals
-            // scale DOWN for the card state (date keeps its size) — one
-            // persistent view, so the shrink rides the same spring as the
-            // card's growth, and downscaled text stays crisp.
+            // scale DOWN for the card state (date keeps its size). The size
+            // change SNAPS (round-4 spec: no tween on the clock) — the
+            // transaction override strips the spring that animates the
+            // album/pill morph.
             GlassClockView(
                 idleFontSize: geo.size.height * LockScreenLayout.timeFontIdleRatio,
                 timeScale: isExpanded
                     ? LockScreenLayout.timeFontCardRatio / LockScreenLayout.timeFontIdleRatio
                     : 1
             )
+            .transaction { $0.animation = nil }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .padding(.top, geo.size.height * LockScreenLayout.clockTopRatio)
 

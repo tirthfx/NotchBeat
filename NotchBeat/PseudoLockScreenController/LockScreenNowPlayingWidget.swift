@@ -36,6 +36,11 @@ struct LockScreenNowPlayingCluster: View {
         screen.height * LockScreenLayout.chipCenterYRatio
     }
 
+    private var chipSize: CGSize {
+        CGSize(width: screen.width * LockScreenLayout.chipWidthRatio,
+               height: screen.height * LockScreenLayout.chipHeightRatio)
+    }
+
     private var artCenter: CGPoint {
         if isExpanded {
             return CGPoint(
@@ -61,7 +66,7 @@ struct LockScreenNowPlayingCluster: View {
                 height: screen.height * LockScreenLayout.pillHeightRatio
             )
         }
-        return LockScreenLayout.chipSize
+        return chipSize
     }
 
     private var containerCenter: CGPoint {
@@ -71,7 +76,7 @@ struct LockScreenNowPlayingCluster: View {
             return CGPoint(x: screen.width / 2, y: top + containerSize.height / 2)
         }
         return CGPoint(
-            x: LockScreenLayout.chipLeftMargin + LockScreenLayout.chipSize.width / 2,
+            x: LockScreenLayout.chipLeftMargin + chipSize.width / 2,
             y: chipCenterY
         )
     }
@@ -84,12 +89,30 @@ struct LockScreenNowPlayingCluster: View {
 
     var body: some View {
         ZStack {
+            // Expanded pill gets the system's full-intensity Liquid Glass
+            // (real blur/vibrancy); the idle chip stays fully clear.
             LiquidGlassPanel(
                 shape: RoundedRectangle(cornerRadius: containerRadius, style: .continuous),
-                style: .clear
+                style: isExpanded ? .regular : .clear
             ) {
                 containerContent
                     .frame(width: containerSize.width, height: containerSize.height)
+            }
+            // Specular highlight: a thin lighter rim along the top edge, the
+            // way Liquid Glass catches light.
+            .overlay {
+                RoundedRectangle(cornerRadius: containerRadius, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [.white.opacity(0.35), .white.opacity(0.06), .clear],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        ),
+                        lineWidth: 1
+                    )
+                    .frame(width: containerSize.width, height: containerSize.height)
+                    .position(containerCenter)
+                    .allowsHitTesting(false)
             }
             .position(containerCenter)
 
@@ -149,12 +172,12 @@ struct LockScreenNowPlayingCluster: View {
                     .frame(width: LockScreenLayout.chipThumbSize,
                            height: LockScreenLayout.chipThumbSize)
 
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(nowPlaying.title)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(.white)
                     Text(nowPlaying.artist)
-                        .font(.system(size: 11))
+                        .font(.system(size: 12))
                         .foregroundStyle(.white.opacity(0.65))
                 }
                 .lineLimit(1)

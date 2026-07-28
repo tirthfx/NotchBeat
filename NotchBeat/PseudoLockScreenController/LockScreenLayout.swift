@@ -12,14 +12,15 @@ enum LockScreenLayout {
     /// Top padding of the clock block, as a fraction of H.
     static let clockTopRatio: CGFloat = 0.055
     static let clockDateFontSize: CGFloat = 17
-    /// Idle "Large Clock". Target digit-ink height is 21.4% of H; digit ink
-    /// is ~63% of the font size, so the font ratio compensates (round-3:
-    /// 0.275 rendered only 17.3% ink — scaled up 1.24×). Rendered at this
-    /// size and scaled DOWN for the card state (downscaling stays crisp).
-    static let timeFontIdleRatio: CGFloat = 0.34
-    /// Card state (round-3: measured 10.9% ink vs 10.5% target — correct;
-    /// keep this absolute value even when the idle ratio moves).
-    static let timeFontCardRatio: CGFloat = 0.145
+    /// Idle "Large Clock" — ABSOLUTE spec (round-4): digit-ink height 21.4%
+    /// of H. SF Pro digit ink (cap height) is ~71% of the font size, so
+    /// font = 0.214 / 0.714 ≈ 0.30. (Round-3's 0.34 assumed ~63% ink and
+    /// overshot to mid-20s%.) Rendered at this size and scaled DOWN for the
+    /// card state (downscaling stays crisp).
+    static let timeFontIdleRatio: CGFloat = 0.30
+    /// Card state — ABSOLUTE spec: digit-ink 10.5% of H → font 0.105 / 0.714
+    /// ≈ 0.147.
+    static let timeFontCardRatio: CGFloat = 0.147
 
     // MARK: Album art — card state (round-2, target-4)
     /// Perfect square, horizontally centered; top edge 22% down (pulled up
@@ -36,21 +37,21 @@ enum LockScreenLayout {
     static let artToPillGapRatio: CGFloat = 0.054
     static let pillCornerRadius: CGFloat = 24
 
-    // MARK: Idle chip (round-3, target-3): a compact left-aligned chip —
-    // album thumbnail + title/artist ONLY. No scrubber, no transport; those
-    // belong to the expanded pill. Size is a directional read of a low-res
-    // reference photo — eyeball against target-3 when tuning.
-    static let chipSize = CGSize(width: 240, height: 64)
-    static let chipCornerRadius: CGFloat = 16
+    // MARK: Idle chip — ABSOLUTE spec (round-4): a compact left-aligned chip,
+    // album thumbnail + title/artist ONLY (no scrubber, no transport; those
+    // belong to the expanded pill). ~18% of W × ~14% of H, small left margin,
+    // sitting ~46–60% down the screen.
+    static let chipWidthRatio: CGFloat = 0.18
+    static let chipHeightRatio: CGFloat = 0.14
+    static let chipCornerRadius: CGFloat = 18
     /// Margin from the screen's left edge.
     static let chipLeftMargin: CGFloat = 28
-    /// Vertical center of the idle chip, as a fraction of H (spec: the chip
-    /// sits ~46–60% down the screen, not hugging the bottom).
+    /// Vertical center of the idle chip, as a fraction of H.
     static let chipCenterYRatio: CGFloat = 0.53
-    static let chipThumbSize: CGFloat = 44
-    static let chipThumbCornerRadius: CGFloat = 8
+    static let chipThumbSize: CGFloat = 56
+    static let chipThumbCornerRadius: CGFloat = 10
     /// Chip's inner padding (the thumbnail sits in the leading slot).
-    static let chipContentInset: CGFloat = 10
+    static let chipContentInset: CGFloat = 12
 
     // MARK: Lyrics state (L3) keeps a fixed card-style pill under its art.
     static let lyricsPillSize = CGSize(width: 360, height: 190)
