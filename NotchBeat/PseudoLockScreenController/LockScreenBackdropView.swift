@@ -2,12 +2,10 @@ import AppKit
 import SwiftUI
 
 /// The lock-screen backdrop: wallpaper + liquid-glass clock, plus the
-/// now-playing surface that morphs between the compact cluster (L1), the
-/// expanded cluster (L2), and lyrics (L3). The clock and the now-playing
-/// cluster are ONE persistent layout across L1↔L2 — the clock keeps its font
-/// size and only shifts down slightly, while art/pill/gaps interpolate — so
-/// expand/collapse is a single coordinated spring rather than a crossfade
-/// (all constants: LockScreenLayout). Expanding also frosts the wallpaper.
+/// now-playing surface that morphs between the compact widget (L1), the
+/// expanded view (L2), and lyrics (L3). Expanding blurs the wallpaper (rather
+/// than dimming it to black) and drops the clock into a small top-center glass
+/// readout, so the lyrics state matches the Apple-Music reference (image 2).
 struct LockScreenBackdropView: View {
     @ObservedObject var metadata: MediaMetadataService
     @ObservedObject var lyrics: LyricsService
@@ -39,71 +37,24 @@ struct LockScreenBackdropView: View {
 
     @ViewBuilder
     private func content(in geo: GeometryProxy) -> some View {
-        ZStack {
-            // Click-away on the frosted backdrop steps back down a level.
-            if isExpanded {
-                Color.clear
-                    .contentShape(Rectangle())
-                    .onTapGesture { ui.stepDown() }
-            }
-
-            // The persistent clock + now-playing column. Nothing here is
-            // swapped between L1 and L2 — the same views animate their own
-            // frames, which is what keeps the spring coordinated.
-            VStack(spacing: 0) {
-                GlassClockView()
-                    .offset(y: isExpanded ? LockScreenLayout.clockShiftOnExpand : 0)
+        switch ui.presentation {
+        case .widget:
+            ZStack {
+                GlassClockView(compact: false)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .padding(.top, max(56, geo.size.height * 0.07))
 
                 if case .active(let nowPlaying) = metadata.state {
-                    Spacer()
-                        .frame(height: isExpanded ? LockScreenLayout.clockToArtGapExpanded
-                                                  : LockScreenLayout.clockToArtGapCompact)
-
-                    if ui.presentation == .lyrics {
-                        LockScreenLyricsView(
-                            lyrics: lyrics,
-                            track: nowPlaying,
-                            albumArt: metadata.albumArt,
-                            accent: metadata.accentColor,
-                            namespace: morph,
-                            onPlayPause: { Task { await metadata.togglePlayPause() } },
-                            onPrevious: { Task { await metadata.skipToPrevious() } },
-                            onNext: { Task { await metadata.skipToNext() } },
-                            onSeek: { position in Task { await metadata.seek(to: position) } }
-                        )
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .transition(.opacity)
-                    } else {
-                        LockScreenNowPlayingCluster(
-                            nowPlaying: nowPlaying,
-                            albumArt: metadata.albumArt,
-                            isExpanded: isExpanded,
-                            namespace: morph,
-                            onToggleExpand: {
-                                ui.presentation == .widget ? ui.expand() : ui.collapse()
-                            },
-                            onPlayPause: { Task { await metadata.togglePlayPause() } },
-                            onPrevious: { Task { await metadata.skipToPrevious() } },
-                            onNext: { Task { await metadata.skipToNext() } },
-                            onSeek: { position in Task { await metadata.seek(to: position) } }
-                        )
-                        .transition(.opacity)
-                    }
+                    widget(nowPlaying, in: geo)
                 }
 
-                Spacer(minLength: 0)
-            }
-            .padding(.top, max(56, geo.size.height * 0.07))
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-
-            if !isExpanded {
                 // Wallpaper-blur adjuster, tucked in the top-left corner.
                 BlurAdjustControl(wallpaper: wallpaper)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .padding(20)
 
                 // Cosmetic nod to the real lock screen (reference image); Esc
-                // or ⌃⌘L actually dismiss — this surface never gates unlock.
+                // or ⌃⌘L actually dismiss.
                 Text("Touch ID or Enter Password")
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(.white.opacity(0.75))
@@ -111,6 +62,74 @@ struct LockScreenBackdropView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                     .padding(.bottom, max(28, geo.size.height * 0.035))
             }
+
+        case .expanded, .lyrics:
+            ZStack {
+                // Click-away on the frosted backdrop steps back down a level.
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture { ui.stepDown() }
+
+                VStack(spacing: 0) {
+                    GlassClockView(compact: true)
+                        .padding(.top, max(40, geo.size.height * 0.06))
+                    Spacer(minLength: 0)
+                    if case .active(let nowPlaying) = metadata.state {
+                        // The grow-on-click zoom lives inside
+                        // LockScreenExpandedView (onAppear spring) — a
+                        // transition here never fires, because the whole
+                        // switch-case subtree is what gets swapped.
+                        expandedContent(nowPlaying)
+                    }
+                    Spacer(minLength: 0)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    private func widget(_ nowPlaying: NowPlaying, in geo: GeometryProxy) -> some View {
+        LockScreenNowPlayingWidget(
+            nowPlaying: nowPlaying,
+            albumArt: metadata.albumArt,
+            onExpand: { ui.expand() },
+            onPlayPause: { Task { await metadata.togglePlayPause() } },
+            onPrevious: { Task { await metadata.skipToPrevious() } },
+            onNext: { Task { await metadata.skipToNext() } },
+            onSeek: { position in Task { await metadata.seek(to: position) } }
+        )
+        .position(x: geo.size.width / 2, y: geo.size.height * 0.60)
+        .transition(.opacity)
+    }
+
+    @ViewBuilder
+    private func expandedContent(_ nowPlaying: NowPlaying) -> some View {
+        switch ui.presentation {
+        case .lyrics:
+            LockScreenLyricsView(
+                lyrics: lyrics,
+                track: nowPlaying,
+                albumArt: metadata.albumArt,
+                accent: metadata.accentColor,
+                namespace: morph,
+                onPlayPause: { Task { await metadata.togglePlayPause() } },
+                onPrevious: { Task { await metadata.skipToPrevious() } },
+                onNext: { Task { await metadata.skipToNext() } },
+                onSeek: { position in Task { await metadata.seek(to: position) } }
+            )
+            .transition(.opacity)
+        default:
+            LockScreenExpandedView(
+                nowPlaying: nowPlaying,
+                albumArt: metadata.albumArt,
+                accent: metadata.accentColor,
+                namespace: morph,
+                onPlayPause: { Task { await metadata.togglePlayPause() } },
+                onPrevious: { Task { await metadata.skipToPrevious() } },
+                onNext: { Task { await metadata.skipToNext() } },
+                onSeek: { position in Task { await metadata.seek(to: position) } }
+            )
+            .transition(.opacity)
         }
     }
 }
@@ -181,15 +200,17 @@ private struct BlurAdjustControl: View {
     }
 }
 
-/// Liquid-glass clock: translucent frosted numerals over the wallpaper with a
-/// soft light bloom. Per the visual spec, the font size is FIXED across the
-/// compact and expanded states — only the clock's position shifts on expand.
+/// Liquid-glass clock (reference image 2): translucent frosted numerals over the
+/// blurred wallpaper with a soft light bloom. `compact` shrinks it for the
+/// expanded/lyrics states, where it sits small at the top.
 private struct GlassClockView: View {
+    var compact: Bool
+
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             VStack(spacing: 0) {
                 Text(context.date, format: .dateTime.weekday(.abbreviated).month(.abbreviated).day())
-                    .font(.system(size: LockScreenLayout.clockDateFontSize, weight: .semibold))
+                    .font(.system(size: compact ? 15 : 24, weight: .semibold))
                     .foregroundStyle(.white.opacity(0.9))
                     .shadow(color: .black.opacity(0.3), radius: 6, y: 1)
 
@@ -198,7 +219,7 @@ private struct GlassClockView: View {
                 // AM/PM omission zero-pads the hour.
                 glassNumerals(
                     Text(verbatim: Self.timeFormatter.string(from: context.date)),
-                    size: LockScreenLayout.clockFontSize
+                    size: compact ? 96 : 132
                 )
             }
         }

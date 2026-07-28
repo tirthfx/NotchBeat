@@ -11,9 +11,8 @@ final class LockScreenUIState: ObservableObject {
         case lyrics    // L3 (phase 8)
     }
 
-    /// The single coordinated expand/collapse spring (defined with the rest of
-    /// the layout constants in LockScreenLayout).
-    static let spring = LockScreenLayout.spring
+    /// Same feel as the notch's open/close (NotchUIState.spring).
+    static let spring = Animation.smooth(duration: 0.5, extraBounce: 0.12)
 
     @Published private(set) var presentation: Presentation = .widget
 

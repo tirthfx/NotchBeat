@@ -124,9 +124,6 @@ struct ScrubberView: View {
     let nowPlaying: NowPlaying
     let onSeek: (TimeInterval) -> Void
     let onActivity: () -> Void
-    /// Condensed variant for the lock screen's compact pill: thinner bar,
-    /// smaller timestamps.
-    var compact = false
 
     @State private var dragFraction: Double?
 
@@ -136,7 +133,7 @@ struct ScrubberView: View {
             let fraction = dragFraction
                 ?? (nowPlaying.duration > 0 ? progress / nowPlaying.duration : 0)
 
-            VStack(spacing: compact ? 2 : 4) {
+            VStack(spacing: 4) {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         Capsule().fill(.white.opacity(0.18))
@@ -144,7 +141,7 @@ struct ScrubberView: View {
                             .fill(.white.opacity(0.85))
                             .frame(width: max(4, geo.size.width * fraction))
                     }
-                    .frame(height: compact ? 3 : 4)
+                    .frame(height: 4)
                     .frame(maxHeight: .infinity, alignment: .center)
                     .contentShape(Rectangle())
                     .gesture(
@@ -160,14 +157,14 @@ struct ScrubberView: View {
                             }
                     )
                 }
-                .frame(height: compact ? 8 : 14)
+                .frame(height: 14)
 
                 HStack {
                     Text(Self.timestamp(dragFraction.map { $0 * nowPlaying.duration } ?? progress))
                     Spacer()
                     Text(Self.timestamp(nowPlaying.duration))
                 }
-                .font(.system(size: compact ? 7 : 9, weight: .medium))
+                .font(.system(size: 9, weight: .medium))
                 .monospacedDigit()
                 .foregroundStyle(.white.opacity(0.45))
             }
