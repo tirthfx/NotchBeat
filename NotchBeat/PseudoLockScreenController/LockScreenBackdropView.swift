@@ -182,16 +182,14 @@ private struct GlassClockView: View {
     /// Frosted-glass numerals: material-filled glyphs (so the blurred wallpaper
     /// shows through) brightened by a translucent white overlay, with a soft
     /// white bloom and a dark shadow for legibility on light wallpapers.
-    /// Bold (not heavy) rounded — the lock-screen reference glyphs are thick
-    /// but not bubbly — and thinner material so they read as clearer glass.
     private func glassNumerals(_ text: Text, size: CGFloat) -> some View {
         let styled = text
-            .font(.system(size: size, weight: .bold, design: .rounded))
+            .font(.system(size: size, weight: .heavy, design: .rounded))
             .monospacedDigit()
         return styled
-            .foregroundStyle(.thinMaterial)
-            .overlay { styled.foregroundStyle(.white.opacity(0.3)) }
-            .shadow(color: .white.opacity(0.22), radius: 14)
-            .shadow(color: .black.opacity(0.25), radius: 10, y: 3)
+            .foregroundStyle(.regularMaterial)
+            .overlay { styled.foregroundStyle(.white.opacity(0.4)) }
+            .shadow(color: .white.opacity(0.25), radius: 16)
+            .shadow(color: .black.opacity(0.28), radius: 10, y: 3)
     }
 }
