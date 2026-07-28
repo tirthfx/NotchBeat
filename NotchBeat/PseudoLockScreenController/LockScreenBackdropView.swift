@@ -75,11 +75,11 @@ struct LockScreenBackdropView: View {
                         .padding(.top, max(40, geo.size.height * 0.06))
                     Spacer(minLength: 0)
                     if case .active(let nowPlaying) = metadata.state {
-                        // The grow-on-click zoom lives inside
-                        // LockScreenExpandedView (onAppear spring) — a
-                        // transition here never fires, because the whole
-                        // switch-case subtree is what gets swapped.
                         expandedContent(nowPlaying)
+                            // The whole cluster springs up from the widget's
+                            // scale, so the album cover visibly grows on click
+                            // (and shrinks back on collapse).
+                            .transition(.scale(scale: 0.3).combined(with: .opacity))
                     }
                     Spacer(minLength: 0)
                 }
@@ -99,7 +99,12 @@ struct LockScreenBackdropView: View {
             onSeek: { position in Task { await metadata.seek(to: position) } }
         )
         .position(x: geo.size.width / 2, y: geo.size.height * 0.60)
-        .transition(.opacity)
+        // On expand the card swells and fades as the big cover takes over;
+        // returning, it fades back in plainly.
+        .transition(.asymmetric(
+            insertion: .opacity,
+            removal: .scale(scale: 1.35).combined(with: .opacity)
+        ))
     }
 
     @ViewBuilder
@@ -214,31 +219,25 @@ private struct GlassClockView: View {
                     .foregroundStyle(.white.opacity(0.9))
                     .shadow(color: .black.opacity(0.3), radius: 6, y: 1)
 
-                // Bare "9:24"-style time (reference image): 12-hour, no leading
-                // zero, no AM/PM — hardcoded format because locale-driven
-                // AM/PM omission zero-pads the hour.
+                // No AM/PM suffix — the reference lock-screen clock is bare
+                // hour:minute.
                 glassNumerals(
-                    Text(verbatim: Self.timeFormatter.string(from: context.date)),
+                    Text(context.date, format: .dateTime.hour(.defaultDigits(amPM: .omitted)).minute()),
                     size: compact ? 78 : 132
                 )
             }
         }
     }
 
-    private static let timeFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "h:mm"
-        return formatter
-    }()
-
     /// Frosted-glass numerals: material-filled glyphs (so the blurred wallpaper
     /// shows through) brightened by a translucent white overlay, with a soft
     /// white bloom and a dark shadow for legibility on light wallpapers.
-    /// SF Pro Display Bold with proportional digits, matching the reference
-    /// (tabular figures made "9:24" read too wide and boxy).
+    /// SF Pro Display Bold (the default system design at display sizes), with
+    /// thin material so the numerals read as clear glass.
     private func glassNumerals(_ text: Text, size: CGFloat) -> some View {
         let styled = text
             .font(.system(size: size, weight: .bold))
+            .monospacedDigit()
         return styled
             .foregroundStyle(.thinMaterial)
             .overlay { styled.foregroundStyle(.white.opacity(0.3)) }
