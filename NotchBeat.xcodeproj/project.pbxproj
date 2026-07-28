@@ -31,7 +31,6 @@
 		C7236C71AD7D95EED5695CFD /* NotchLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = D87D141A7BB7819335674E9B /* NotchLayout.swift */; };
 		CF607D3364BA55B9E3E6AD90 /* NotchBeatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21253425E6FA10293E2FFD4A /* NotchBeatApp.swift */; };
 		DFA3175B057F2A2348AB9A1F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C75977B9D3E98AEEFDDE820 /* AppDelegate.swift */; };
-		E1403BD41DF3C6FEEE6AE730 /* AlbumArtColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A6B47FE1219D7765B6B11F6 /* AlbumArtColor.swift */; };
 		E7227127738431B9CA49DA60 /* NotchWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C99A7818B9692BE3A3237E75 /* NotchWindowController.swift */; };
 		ECBB61F19F9B55A9BB57631E /* LockScreenControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30FA4A6CC5E1F4A8DBCB4DAA /* LockScreenControls.swift */; };
 		EFA41F7AEDAB74B765C30B56 /* LockScreenExpandedView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A614F3F6690B30F4FB4E602A /* LockScreenExpandedView.swift */; };
@@ -40,7 +39,6 @@
 
 /* Begin PBXFileReference section */
 		0C0A326FFF2D90FCF3CA1C1C /* ExpandedPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExpandedPlayerView.swift; sourceTree = "<group>"; };
-		1A6B47FE1219D7765B6B11F6 /* AlbumArtColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumArtColor.swift; sourceTree = "<group>"; };
 		21253425E6FA10293E2FFD4A /* NotchBeatApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotchBeatApp.swift; sourceTree = "<group>"; };
 		30FA4A6CC5E1F4A8DBCB4DAA /* LockScreenControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenControls.swift; sourceTree = "<group>"; };
 		474238E0460DBDA760586035 /* LockScreenUIState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenUIState.swift; sourceTree = "<group>"; };
@@ -100,7 +98,6 @@
 		4B98F2266DC599916DFF0B2D /* MediaMetadataService */ = {
 			isa = PBXGroup;
 			children = (
-				1A6B47FE1219D7765B6B11F6 /* AlbumArtColor.swift */,
 				7F19FAF1275C541AB173F1F7 /* MediaMetadataService.swift */,
 				5DDE8CB4F434738E3DA92CE4 /* PKCE.swift */,
 				709D63BE29CA0D22B1F331FB /* SpotifyAPIClient.swift */,
@@ -248,7 +245,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E1403BD41DF3C6FEEE6AE730 /* AlbumArtColor.swift in Sources */,
 				DFA3175B057F2A2348AB9A1F /* AppDelegate.swift in Sources */,
 				B68F48D70CDCD0AA188976C7 /* CompactNotchView.swift in Sources */,
 				7CE2042F64E912316794D314 /* ExpandedPlayerView.swift in Sources */,

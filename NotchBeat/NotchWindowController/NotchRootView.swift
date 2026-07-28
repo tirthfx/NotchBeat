@@ -32,7 +32,7 @@ struct NotchRootView: View {
     private func content(for nowPlaying: NowPlaying) -> some View {
         switch ui.presentation {
         case .lyrics:
-            LyricsPanelView(lyrics: lyrics, track: nowPlaying, layout: layout, accent: metadata.accentColor)
+            LyricsPanelView(lyrics: lyrics, track: nowPlaying, layout: layout)
                 .transition(.move(edge: .trailing).combined(with: .opacity))
 
         case .player:

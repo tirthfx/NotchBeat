@@ -8,7 +8,6 @@ import SwiftUI
 struct LockScreenExpandedView: View {
     let nowPlaying: NowPlaying
     let albumArt: NSImage?
-    let accent: Color
     let namespace: Namespace.ID
     let onPlayPause: () -> Void
     let onPrevious: () -> Void
@@ -21,13 +20,10 @@ struct LockScreenExpandedView: View {
                 .frame(width: 320, height: 320)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .matchedGeometryEffect(id: LockScreenMorph.art, in: namespace)
-                .shadow(color: .black.opacity(0.45), radius: 28, y: 14)
-                // Accent bloom picked from the art itself.
-                .shadow(color: accent.opacity(0.5), radius: 40)
+                .shadow(color: .black.opacity(0.5), radius: 30, y: 14)
 
             LockScreenControlPill(
                 nowPlaying: nowPlaying,
-                accent: accent,
                 onPlayPause: onPlayPause,
                 onPrevious: onPrevious,
                 onNext: onNext,

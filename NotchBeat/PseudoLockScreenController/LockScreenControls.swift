@@ -40,7 +40,6 @@ struct TransportButtons: View {
 /// album art in the expanded (L2) and lyrics (L3) lock-screen states.
 struct LockScreenControlPill: View {
     let nowPlaying: NowPlaying
-    var accent: Color = .white
     let onPlayPause: () -> Void
     let onPrevious: () -> Void
     let onNext: () -> Void
@@ -76,8 +75,6 @@ struct LockScreenControlPill: View {
             ZStack {
                 shape.fill(.ultraThinMaterial)
                 shape.fill(.black.opacity(0.28))
-                // Faint accent rim picked from the album art.
-                shape.strokeBorder(accent.opacity(0.5), lineWidth: 1)
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
