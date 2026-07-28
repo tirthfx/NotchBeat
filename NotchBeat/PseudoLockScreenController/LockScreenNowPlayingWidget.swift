@@ -36,11 +36,6 @@ struct LockScreenNowPlayingCluster: View {
         screen.height * LockScreenLayout.chipCenterYRatio
     }
 
-    private var chipSize: CGSize {
-        CGSize(width: screen.width * LockScreenLayout.chipWidthRatio,
-               height: screen.height * LockScreenLayout.chipHeightRatio)
-    }
-
     private var artCenter: CGPoint {
         if isExpanded {
             return CGPoint(
@@ -89,30 +84,12 @@ struct LockScreenNowPlayingCluster: View {
 
     var body: some View {
         ZStack {
-            // Expanded pill gets the system's full-intensity Liquid Glass
-            // (real blur/vibrancy); the idle chip stays fully clear.
             LiquidGlassPanel(
                 shape: RoundedRectangle(cornerRadius: containerRadius, style: .continuous),
-                style: isExpanded ? .regular : .clear
+                style: .clear
             ) {
                 containerContent
                     .frame(width: containerSize.width, height: containerSize.height)
-            }
-            // Specular highlight: a thin lighter rim along the top edge, the
-            // way Liquid Glass catches light.
-            .overlay {
-                RoundedRectangle(cornerRadius: containerRadius, style: .continuous)
-                    .strokeBorder(
-                        LinearGradient(
-                            colors: [.white.opacity(0.35), .white.opacity(0.06), .clear],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        ),
-                        lineWidth: 1
-                    )
-                    .frame(width: containerSize.width, height: containerSize.height)
-                    .position(containerCenter)
-                    .allowsHitTesting(false)
             }
             .position(containerCenter)
 
