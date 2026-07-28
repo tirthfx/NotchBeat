@@ -42,8 +42,6 @@ struct TransportButtons: View {
 struct LockScreenControlPill: View {
     let nowPlaying: NowPlaying
     var accent: Color = .white
-    /// Sized to match the album art above it in the expanded state.
-    var width: CGFloat = 360
     let onPlayPause: () -> Void
     let onPrevious: () -> Void
     let onNext: () -> Void
@@ -73,7 +71,7 @@ struct LockScreenControlPill: View {
             .padding(.top, 2)
         }
         .padding(20)
-        .frame(width: width)
+        .frame(width: 360)
         .background {
             let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
             ZStack {
