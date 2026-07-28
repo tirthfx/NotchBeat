@@ -28,7 +28,6 @@ struct LockScreenExpandedView: View {
             LockScreenControlPill(
                 nowPlaying: nowPlaying,
                 accent: accent,
-                width: 320,
                 onPlayPause: onPlayPause,
                 onPrevious: onPrevious,
                 onNext: onNext,
