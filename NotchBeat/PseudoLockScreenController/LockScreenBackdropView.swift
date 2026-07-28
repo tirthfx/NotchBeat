@@ -47,53 +47,54 @@ struct LockScreenBackdropView: View {
                     .onTapGesture { ui.stepDown() }
             }
 
-            // Clock: rendered at the idle "Large Clock" size; the numerals
-            // scale DOWN for the card state (date keeps its size) — one
-            // persistent view, so the shrink rides the same spring as the
-            // card's growth, and downscaled text stays crisp.
-            GlassClockView(
-                idleFontSize: geo.size.height * LockScreenLayout.timeFontIdleRatio,
-                timeScale: isExpanded
-                    ? LockScreenLayout.timeFontCardRatio / LockScreenLayout.timeFontIdleRatio
-                    : 1
-            )
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .padding(.top, geo.size.height * LockScreenLayout.clockTopRatio)
+            // The persistent clock + now-playing column. Nothing here is
+            // swapped between L1 and L2 — the same views animate their own
+            // frames, which is what keeps the spring coordinated.
+            VStack(spacing: 0) {
+                GlassClockView()
+                    .offset(y: isExpanded ? LockScreenLayout.clockShiftOnExpand : 0)
 
-            if case .active(let nowPlaying) = metadata.state {
-                if ui.presentation == .lyrics {
-                    LockScreenLyricsView(
-                        lyrics: lyrics,
-                        track: nowPlaying,
-                        albumArt: metadata.albumArt,
-                        accent: metadata.accentColor,
-                        namespace: morph,
-                        onPlayPause: { Task { await metadata.togglePlayPause() } },
-                        onPrevious: { Task { await metadata.skipToPrevious() } },
-                        onNext: { Task { await metadata.skipToNext() } },
-                        onSeek: { position in Task { await metadata.seek(to: position) } }
-                    )
-                    .padding(.top, geo.size.height * 0.14) // clear the clock
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .transition(.opacity)
-                } else {
-                    LockScreenNowPlayingCluster(
-                        nowPlaying: nowPlaying,
-                        albumArt: metadata.albumArt,
-                        isExpanded: isExpanded,
-                        screen: geo.size,
-                        namespace: morph,
-                        onToggleExpand: {
-                            ui.presentation == .widget ? ui.expand() : ui.collapse()
-                        },
-                        onPlayPause: { Task { await metadata.togglePlayPause() } },
-                        onPrevious: { Task { await metadata.skipToPrevious() } },
-                        onNext: { Task { await metadata.skipToNext() } },
-                        onSeek: { position in Task { await metadata.seek(to: position) } }
-                    )
-                    .transition(.opacity)
+                if case .active(let nowPlaying) = metadata.state {
+                    Spacer()
+                        .frame(height: isExpanded ? LockScreenLayout.clockToArtGapExpanded
+                                                  : LockScreenLayout.clockToArtGapCompact)
+
+                    if ui.presentation == .lyrics {
+                        LockScreenLyricsView(
+                            lyrics: lyrics,
+                            track: nowPlaying,
+                            albumArt: metadata.albumArt,
+                            accent: metadata.accentColor,
+                            namespace: morph,
+                            onPlayPause: { Task { await metadata.togglePlayPause() } },
+                            onPrevious: { Task { await metadata.skipToPrevious() } },
+                            onNext: { Task { await metadata.skipToNext() } },
+                            onSeek: { position in Task { await metadata.seek(to: position) } }
+                        )
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .transition(.opacity)
+                    } else {
+                        LockScreenNowPlayingCluster(
+                            nowPlaying: nowPlaying,
+                            albumArt: metadata.albumArt,
+                            isExpanded: isExpanded,
+                            namespace: morph,
+                            onToggleExpand: {
+                                ui.presentation == .widget ? ui.expand() : ui.collapse()
+                            },
+                            onPlayPause: { Task { await metadata.togglePlayPause() } },
+                            onPrevious: { Task { await metadata.skipToPrevious() } },
+                            onNext: { Task { await metadata.skipToNext() } },
+                            onSeek: { position in Task { await metadata.seek(to: position) } }
+                        )
+                        .transition(.opacity)
+                    }
                 }
+
+                Spacer(minLength: 0)
             }
+            .padding(.top, max(56, geo.size.height * 0.07))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             if !isExpanded {
                 // Wallpaper-blur adjuster, tucked in the top-left corner.
@@ -181,15 +182,9 @@ private struct BlurAdjustControl: View {
 }
 
 /// Liquid-glass clock: translucent frosted numerals over the wallpaper with a
-/// soft light bloom. The time is rendered at the idle "Large Clock" size and
-/// visually scaled by `timeScale` for the card state; the date line keeps its
-/// size in both states (per ref-1, only the digits shrink).
+/// soft light bloom. Per the visual spec, the font size is FIXED across the
+/// compact and expanded states — only the clock's position shifts on expand.
 private struct GlassClockView: View {
-    /// The time's font size at idle (screen height × timeFontIdleRatio).
-    let idleFontSize: CGFloat
-    /// 1 at idle; timeFontCardRatio / timeFontIdleRatio when the card is open.
-    var timeScale: CGFloat = 1
-
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             VStack(spacing: 0) {
@@ -203,9 +198,8 @@ private struct GlassClockView: View {
                 // AM/PM omission zero-pads the hour.
                 glassNumerals(
                     Text(verbatim: Self.timeFormatter.string(from: context.date)),
-                    size: idleFontSize
+                    size: LockScreenLayout.clockFontSize
                 )
-                .scaleEffect(timeScale, anchor: .top)
             }
         }
     }
