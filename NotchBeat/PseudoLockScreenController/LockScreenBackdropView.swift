@@ -9,7 +9,6 @@ import SwiftUI
 struct LockScreenBackdropView: View {
     @ObservedObject var metadata: MediaMetadataService
     @ObservedObject var lyrics: LyricsService
-    @ObservedObject var wallpaper: LockScreenWallpaper
     @ObservedObject var ui: LockScreenUIState
     @Namespace private var morph
 
@@ -22,7 +21,7 @@ struct LockScreenBackdropView: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                WallpaperView(image: wallpaper.image, blurRadius: backdropBlur)
+                WallpaperView(blurRadius: backdropBlur)
                 Color.black.opacity(backdropTint).ignoresSafeArea()
 
                 content(in: geo)
@@ -42,20 +41,11 @@ struct LockScreenBackdropView: View {
             ZStack {
                 GlassClockView(compact: false)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .padding(.top, max(56, geo.size.height * 0.07))
+                    .padding(.top, max(72, geo.size.height * 0.12))
 
                 if case .active(let nowPlaying) = metadata.state {
                     widget(nowPlaying, in: geo)
                 }
-
-                // Cosmetic nod to the real lock screen (reference image); Esc
-                // or ⌃⌘L actually dismiss.
-                Text("Touch ID or Enter Password")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.75))
-                    .shadow(color: .black.opacity(0.35), radius: 5, y: 1)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                    .padding(.bottom, max(28, geo.size.height * 0.035))
             }
 
         case .expanded, .lyrics:
@@ -83,6 +73,7 @@ struct LockScreenBackdropView: View {
         LockScreenNowPlayingWidget(
             nowPlaying: nowPlaying,
             albumArt: metadata.albumArt,
+            accent: metadata.accentColor,
             namespace: morph,
             onExpand: { ui.expand() },
             onPlayPause: { Task { await metadata.togglePlayPause() } },
@@ -126,12 +117,12 @@ struct LockScreenBackdropView: View {
     }
 }
 
-/// Fills the window with the lock-screen wallpaper (aspect-fill), falling back
-/// to a dark gradient if there's no image. `blurRadius` frosts it when the
+/// Fills the window with the current desktop wallpaper (aspect-fill), falling
+/// back to a dark gradient if it can't be read. `blurRadius` frosts it when the
 /// now-playing surface is expanded; a slight scale hides the blurred edges.
 private struct WallpaperView: View {
-    var image: NSImage?
     var blurRadius: CGFloat = 0
+    @State private var image: NSImage?
 
     var body: some View {
         GeometryReader { geo in
@@ -154,6 +145,13 @@ private struct WallpaperView: View {
             .scaleEffect(blurRadius > 0 ? 1.08 : 1)
         }
         .ignoresSafeArea()
+        .task { loadWallpaper() }
+    }
+
+    private func loadWallpaper() {
+        guard let screen = NSScreen.main,
+              let url = NSWorkspace.shared.desktopImageURL(for: screen) else { return }
+        image = NSImage(contentsOf: url)
     }
 }
 
@@ -165,15 +163,15 @@ private struct GlassClockView: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
-            VStack(spacing: 0) {
+            VStack(spacing: compact ? 0 : 2) {
                 Text(context.date, format: .dateTime.weekday(.abbreviated).month(.abbreviated).day())
-                    .font(.system(size: compact ? 17 : 24, weight: .semibold, design: .rounded))
+                    .font(.system(size: compact ? 18 : 22, weight: .semibold, design: .rounded))
                     .foregroundStyle(.white.opacity(0.9))
                     .shadow(color: .black.opacity(0.3), radius: 6, y: 1)
 
                 glassNumerals(
                     Text(context.date, format: .dateTime.hour().minute()),
-                    size: compact ? 64 : 132
+                    size: compact ? 78 : 96
                 )
             }
         }
@@ -184,7 +182,7 @@ private struct GlassClockView: View {
     /// white bloom and a dark shadow for legibility on light wallpapers.
     private func glassNumerals(_ text: Text, size: CGFloat) -> some View {
         let styled = text
-            .font(.system(size: size, weight: .heavy, design: .rounded))
+            .font(.system(size: size, weight: .bold, design: .rounded))
             .monospacedDigit()
         return styled
             .foregroundStyle(.regularMaterial)
