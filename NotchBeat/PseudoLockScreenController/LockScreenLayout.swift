@@ -12,38 +12,37 @@ enum LockScreenLayout {
     /// Top padding of the clock block, as a fraction of H.
     static let clockTopRatio: CGFloat = 0.055
     static let clockDateFontSize: CGFloat = 17
-    /// Idle "Large Clock" (round-2: measured 21.4% of H digit block — 1.17×
-    /// round 1). The time is rendered at this size and scaled DOWN for the
-    /// card state (downscaling keeps it crisp; upscaling would blur).
-    static let timeFontIdleRatio: CGFloat = 0.275
-    /// Card state (round-2: measured 10.5% of H digit block — 1.48× round 1).
-    static let timeFontCardRatio: CGFloat = 0.145
+    /// Idle "Large Clock" (ref-4): digit block ≈ 23.5% of H — ~2.35× the card
+    /// clock. The time is rendered at this size and scaled DOWN for the card
+    /// state (downscaling keeps it crisp; upscaling would blur).
+    static let timeFontIdleRatio: CGFloat = 0.235
+    /// Card state (ref-1): digit block ≈ 9.8% of H.
+    static let timeFontCardRatio: CGFloat = 0.098
 
-    // MARK: Album art — card state (round-2, target-4)
-    /// Perfect square, horizontally centered; top edge 22% down (pulled up
-    /// closer to the clock), side 47% of H (≈31% of W).
-    static let artTopRatio: CGFloat = 0.22
-    static let artSideRatio: CGFloat = 0.47
+    // MARK: Album art — card state (ref-1)
+    /// Perfect square, horizontally centered; top edge 33% down, side 43.3% of H.
+    static let artTopRatio: CGFloat = 0.33
+    static let artSideRatio: CGFloat = 0.433
     static let artCornerRadius: CGFloat = 12
 
-    // MARK: Now-playing pill — card state
-    /// Width matches the album art above it exactly (round-2: "widen to match
-    /// the album's new width"); height ≈16.9% of H, starting 5.4% of H below
-    /// the art's bottom edge (pill bottom then lands ≈91% down).
+    // MARK: Now-playing pill — card state (ref-1)
+    /// 21.3% of W × 16.9% of H, starting 5.4% of H below the art's bottom
+    /// edge (bottom then lands ~1.5% above the screen bottom, per spec).
+    static let pillWidthRatio: CGFloat = 0.213
     static let pillHeightRatio: CGFloat = 0.169
     static let artToPillGapRatio: CGFloat = 0.054
     static let pillCornerRadius: CGFloat = 24
 
-    // MARK: Idle mini-player (target-3: small centered card mid-screen —
-    // thumbnail + title/artist, thin scrubber, small transport row)
-    static let chipSize = CGSize(width: 280, height: 112)
-    static let chipCornerRadius: CGFloat = 18
-    /// Vertical center of the idle mini-player, as a fraction of H.
-    static let chipCenterYRatio: CGFloat = 0.60
-    static let chipThumbSize: CGFloat = 40
+    // MARK: Idle corner chip (ref-4, directional)
+    /// Small horizontal chip in the bottom-left: album thumbnail + track text,
+    /// no scrubber or transport at this size.
+    static let chipSize = CGSize(width: 300, height: 64)
+    static let chipCornerRadius: CGFloat = 16
+    /// Margin from the screen's left and bottom edges.
+    static let chipMargin: CGFloat = 28
+    static let chipThumbSize: CGFloat = 44
     static let chipThumbCornerRadius: CGFloat = 8
-    /// Mini-player's inner padding (the thumbnail sits in the leading slot of
-    /// the top row).
+    /// Chip's inner leading padding (the thumbnail sits in this slot).
     static let chipContentInset: CGFloat = 10
 
     // MARK: Lyrics state (L3) keeps a fixed card-style pill under its art.

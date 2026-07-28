@@ -1,17 +1,16 @@
 import AppKit
 import SwiftUI
 
-/// The lock screen's now-playing surface: a small centered mini-player at
-/// idle (album thumbnail + track text + thin scrubber + small transport) that
-/// grows into the big centered card (square cover + control pill) when tapped.
+/// The lock screen's now-playing surface: a small bottom-left chip at idle
+/// (album thumbnail + track text) that grows into the big centered card
+/// (square cover + control pill) when tapped.
 ///
 /// Both states are the SAME two persistent views — the glass container and the
 /// album art — whose frames/positions/radii interpolate from LockScreenLayout
 /// ratios in one coordinated spring, so the expand reads as *growing*: the
-/// cover visibly flies out of the mini-player's thumbnail slot up to the card
-/// position while the card stretches into the control pill. Only the
-/// container's inner content crossfades. Tapping the cover or track info
-/// collapses again.
+/// cover visibly flies out of the chip's thumbnail slot to the screen center
+/// while the chip stretches into the control pill. Only the container's inner
+/// content crossfades. Tapping the cover or track info collapses again.
 struct LockScreenNowPlayingCluster: View {
     let nowPlaying: NowPlaying
     let albumArt: NSImage?
@@ -33,7 +32,7 @@ struct LockScreenNowPlayingCluster: View {
     }
 
     private var chipCenterY: CGFloat {
-        screen.height * LockScreenLayout.chipCenterYRatio
+        screen.height - LockScreenLayout.chipMargin - LockScreenLayout.chipSize.height / 2
     }
 
     private var artCenter: CGPoint {
@@ -43,12 +42,10 @@ struct LockScreenNowPlayingCluster: View {
                 y: screen.height * (LockScreenLayout.artTopRatio + LockScreenLayout.artSideRatio / 2)
             )
         }
-        // Nested in the mini-player's top-row leading thumbnail slot.
-        let x = screen.width / 2 - LockScreenLayout.chipSize.width / 2
-            + LockScreenLayout.chipContentInset + LockScreenLayout.chipThumbSize / 2
-        let y = chipCenterY - LockScreenLayout.chipSize.height / 2
-            + 8 + LockScreenLayout.chipThumbSize / 2
-        return CGPoint(x: x, y: y)
+        // Nested in the chip's leading thumbnail slot.
+        let x = LockScreenLayout.chipMargin + LockScreenLayout.chipContentInset
+            + LockScreenLayout.chipThumbSize / 2
+        return CGPoint(x: x, y: chipCenterY)
     }
 
     private var artRadius: CGFloat {
@@ -58,8 +55,7 @@ struct LockScreenNowPlayingCluster: View {
     private var containerSize: CGSize {
         if isExpanded {
             return CGSize(
-                // The pill's width matches the album art exactly (round-2).
-                width: screen.height * LockScreenLayout.artSideRatio,
+                width: screen.width * LockScreenLayout.pillWidthRatio,
                 height: screen.height * LockScreenLayout.pillHeightRatio
             )
         }
@@ -72,7 +68,10 @@ struct LockScreenNowPlayingCluster: View {
             let top = artBottom + screen.height * LockScreenLayout.artToPillGapRatio
             return CGPoint(x: screen.width / 2, y: top + containerSize.height / 2)
         }
-        return CGPoint(x: screen.width / 2, y: chipCenterY)
+        return CGPoint(
+            x: LockScreenLayout.chipMargin + LockScreenLayout.chipSize.width / 2,
+            y: chipCenterY
+        )
     }
 
     private var containerRadius: CGFloat {
@@ -140,40 +139,26 @@ struct LockScreenNowPlayingCluster: View {
             .padding(.vertical, 14)
             .transition(.opacity)
         } else {
-            VStack(spacing: 5) {
-                HStack(spacing: 10) {
-                    // Empty slot — the flying album-art view sits exactly here.
-                    Color.clear
-                        .frame(width: LockScreenLayout.chipThumbSize,
-                               height: LockScreenLayout.chipThumbSize)
+            HStack(spacing: 10) {
+                // Empty slot — the flying album-art view sits exactly here.
+                Color.clear
+                    .frame(width: LockScreenLayout.chipThumbSize,
+                           height: LockScreenLayout.chipThumbSize)
 
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(nowPlaying.title)
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(.white)
-                        Text(nowPlaying.artist)
-                            .font(.system(size: 10))
-                            .foregroundStyle(.white.opacity(0.65))
-                    }
-                    .lineLimit(1)
-
-                    Spacer(minLength: 0)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(nowPlaying.title)
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(.white)
+                    Text(nowPlaying.artist)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.white.opacity(0.65))
                 }
+                .lineLimit(1)
 
-                ScrubberView(nowPlaying: nowPlaying, onSeek: onSeek, onActivity: {}, compact: true)
-
-                TransportButtons(
-                    isPlaying: nowPlaying.isPlaying,
-                    onPrevious: onPrevious,
-                    onPlayPause: onPlayPause,
-                    onNext: onNext,
-                    primarySize: 14,
-                    spacing: 26
-                )
+                Spacer(minLength: 0)
             }
             .shadow(color: .black.opacity(0.3), radius: 4, y: 1)
             .padding(.horizontal, LockScreenLayout.chipContentInset)
-            .padding(.vertical, 8)
             .contentShape(Rectangle())
             .onTapGesture(perform: onToggleExpand)
             .transition(.opacity)
